@@ -378,13 +378,22 @@ class VideoJobStore:
         """Sets pause_requested flag and updates state to paused."""
         with self._lock:
             cur = self._conn.cursor()
-            cur.execute("UPDATE jobs SET pause_requested = 1, state = 'paused' WHERE job_id = ?;", (job_id,))
+            # Only a running job can be paused; never overwrite a finished job's state
+            cur.execute(
+                "UPDATE jobs SET pause_requested = 1, state = 'paused' "
+                "WHERE job_id = ? AND state IN ('queued', 'preparing', 'processing');",
+                (job_id,),
+            )
 
     def request_job_resume(self, job_id: str):
         """Clears pause_requested flag and updates state to processing."""
         with self._lock:
             cur = self._conn.cursor()
-            cur.execute("UPDATE jobs SET pause_requested = 0, state = 'processing' WHERE job_id = ?;", (job_id,))
+            # Only a paused job can be resumed; never overwrite a finished job's state
+            cur.execute(
+                "UPDATE jobs SET pause_requested = 0, state = 'processing' WHERE job_id = ? AND state = 'paused';",
+                (job_id,),
+            )
 
     # -------------------------------------------------------------------------
     # Chunks Management (Parallel Execution & Resumption)

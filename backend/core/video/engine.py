@@ -168,8 +168,22 @@ class VideoProcessor:
         Their worker thread died with that process, so nothing can ever finish or cancel them;
         left as 'processing' they appear active forever and the UI cancel request has no effect.
         """
+        # Half-written deliverables from a process that died mid-export are never served
+        try:
+            for name in os.listdir(self.cache_dir):
+                if ".partial." in name:
+                    os.remove(os.path.join(self.cache_dir, name))
+        except OSError:
+            traceback.print_exc()
         try:
             for j in self.store.list_jobs(limit=500):
+                if j["state"] == VideoJobState.COMPLETED and j.get("export_status") == "pending":
+                    # Tracking finished but the exports were cut off: rebuild them in the background
+                    threading.Thread(
+                        target=self._rebuild_exports, args=(j["job_id"],), daemon=True,
+                        name=f"rebuild-exports-{j['job_id']}",
+                    ).start()
+                    continue
                 if j["state"] not in self._TERMINAL_STATES:
                     self.store.set_job_state(
                         j["job_id"],
@@ -179,6 +193,54 @@ class VideoProcessor:
                     )
         except Exception:
             traceback.print_exc()
+
+    def _rebuild_exports(self, job_id: str) -> None:
+        """Regenerates the CSV, COCO JSON and annotated MP4 of a completed job from its saved frames."""
+        from core.video.video_export import export_annotated_video, export_coco_video, export_transect_csv
+
+        job = self.store.get_job(job_id)
+        if not job:
+            return
+        meta = job.get("metadata") or {}
+        frames = StoreFrameMapAdapter(self.store, job_id)
+        paths = {
+            "transect_csv": os.path.join(self.cache_dir, f"{job_id}_transect.csv"),
+            "coco_json": os.path.join(self.cache_dir, f"{job_id}_coco_video.json"),
+            "annotated_mp4": os.path.join(self.cache_dir, f"{job_id}_annotated.mp4"),
+        }
+        done: Dict[str, Optional[str]] = {}
+        try:
+            export_transect_csv(output_csv_path=paths["transect_csv"],
+                                time_series_records=self.store.get_time_series(job_id))
+            done["transect_csv"] = paths["transect_csv"]
+        except Exception:
+            traceback.print_exc()
+        try:
+            tracks: Dict[Any, Any] = {}
+            for f_tracks in frames.values():
+                for tr in f_tracks:
+                    tid = getattr(tr, "track_id", None) or (tr.get("track_id") if isinstance(tr, dict) else 0)
+                    tracks[tid] = tr
+            export_coco_video(
+                output_json_path=paths["coco_json"], video_filename=job.get("filename", "video.mp4"),
+                width=meta.get("width", 1920), height=meta.get("height", 1080),
+                total_frames=meta.get("total_frames", job.get("total_frames", 1)), fps=meta.get("fps", 25.0),
+                all_tracks=list(tracks.values()), frame_tracks_map=frames,
+            )
+            done["coco_json"] = paths["coco_json"]
+        except Exception:
+            traceback.print_exc()
+        video_path = job.get("video_path")
+        if video_path and os.path.isfile(video_path):
+            try:
+                export_annotated_video(input_video_path=video_path, output_mp4_path=paths["annotated_mp4"],
+                                       frame_tracks_map=frames)
+                done["annotated_mp4"] = paths["annotated_mp4"]
+            except Exception:
+                traceback.print_exc()
+        status = "ready" if len(done) == 3 else ("partial" if done else "failed")
+        self.store.set_job_state(job_id, VideoJobState.COMPLETED, export_paths={**{k: None for k in paths}, **done},
+                                 export_status=status)
 
     def _process_queue_loop(self):
         """Sequential job coordinator running one active video job at a time."""

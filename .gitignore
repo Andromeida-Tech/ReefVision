@@ -78,6 +78,7 @@ demo_images/unlabeled_samples/
 **/demo_images/unlabeled_samples/
 backend/uploads/videos/
 backend/exports/video/
+backend/exports/images/
 *.mp4
 *.mov
 *.avi

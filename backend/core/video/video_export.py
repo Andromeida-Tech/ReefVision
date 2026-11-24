@@ -175,7 +175,7 @@ def _detect_fastest_h264_encoder(ffmpeg_bin: str) -> str:
     return "libx264"
 
 
-def export_annotated_video(
+def _export_annotated_video_impl(
     input_video_path: str,
     output_mp4_path: str,
     frame_tracks_map: Dict[int, List[CoralTrack]],
@@ -354,7 +354,7 @@ def export_annotated_video(
     return output_mp4_path
 
 
-def export_transect_csv(
+def _export_transect_csv_impl(
     output_csv_path: str,
     time_series_records: List[Dict[str, Any]],
 ) -> str:
@@ -385,7 +385,7 @@ def export_transect_csv(
     return output_csv_path
 
 
-def export_coco_video(
+def _export_coco_video_impl(
     output_json_path: str,
     video_filename: str,
     width: int,
@@ -454,3 +454,46 @@ def export_coco_video(
         json.dump(payload, f, indent=2)
 
     return output_json_path
+
+
+# ---------------------------------------------------------------------------
+# Atomic public wrappers: each deliverable is written to "<name>.partial.<ext>" and
+# renamed into place only when complete, so a crash or kill mid-export never leaves a
+# truncated file under the final name (the export endpoint then regenerates it).
+# ---------------------------------------------------------------------------
+
+def partial_path(final_path: str) -> str:
+    root, ext = os.path.splitext(final_path)
+    return f"{root}.partial{ext}"
+
+
+def _atomic(impl, final_path: str, **kwargs) -> str:
+    tmp = partial_path(final_path)
+    try:
+        if os.path.exists(tmp):
+            os.remove(tmp)
+        impl(**kwargs)
+        os.replace(tmp, final_path)
+        return final_path
+    except BaseException:
+        for leftover in (tmp, tmp + ".faststart.mp4"):
+            try:
+                if os.path.exists(leftover):
+                    os.remove(leftover)
+            except OSError:
+                pass
+        raise
+
+
+def export_annotated_video(input_video_path: str, output_mp4_path: str, **kwargs) -> str:
+    return _atomic(_export_annotated_video_impl, output_mp4_path,
+                   input_video_path=input_video_path, output_mp4_path=partial_path(output_mp4_path), **kwargs)
+
+
+def export_transect_csv(output_csv_path: str, time_series_records: List[Dict[str, Any]]) -> str:
+    return _atomic(_export_transect_csv_impl, output_csv_path,
+                   output_csv_path=partial_path(output_csv_path), time_series_records=time_series_records)
+
+
+def export_coco_video(output_json_path: str, **kwargs) -> str:
+    return _atomic(_export_coco_video_impl, output_json_path, output_json_path=partial_path(output_json_path), **kwargs)

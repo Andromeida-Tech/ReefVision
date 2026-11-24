@@ -68,6 +68,7 @@ def start_batch_processing(req: BatchStartRequest):
         "min_area_px": req.min_area_px,
     }
     concurrency = req.concurrency if req.concurrency else state._DEFAULT_CONCURRENCY
+    state.image_session.start_session(list(req.images))
 
     if not state.batch_processor:
         raise HTTPException(status_code=500, detail="BatchProcessor is not initialized.")
@@ -158,6 +159,7 @@ def _gather_processed_dataset_items(image_names: Optional[List[str]] = None) -> 
 
     processed_items = []
     for name in all_target_names:
+        state.restore_image_result(name)
         pil_img = state._IMAGE_STORE.get(name)
         w = pil_img.width if pil_img else 1024
         h = pil_img.height if pil_img else 768

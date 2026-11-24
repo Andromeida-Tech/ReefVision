@@ -5,6 +5,7 @@ overlay pre-rendering, priority queue management, and pause/resume/cancel lifecy
 """
 
 import time
+import traceback
 import queue
 import threading
 from typing import Dict, List, Optional, Any, Callable
@@ -34,6 +35,7 @@ class BatchProcessor:
         get_active_device: Callable[[], str],
         model_unloader: Optional[Callable[[], Any]] = None,
         models_loaded_checker: Optional[Callable[[], Dict[str, bool]]] = None,
+        on_image_done: Optional[Callable[[str], None]] = None,
     ):
         self._image_store = image_store
         self._base_seg_cache = base_seg_cache
@@ -45,6 +47,7 @@ class BatchProcessor:
         self._get_active_device = get_active_device
         self._model_unloader = model_unloader
         self._models_loaded_checker = models_loaded_checker
+        self._on_image_done = on_image_done
 
         self._lock = threading.Lock()
         self._batch_id = ""
@@ -184,6 +187,38 @@ class BatchProcessor:
                 self._pending_list.insert(0, image_name)
                 return True
             return False
+
+    def restore_session(self, image_names: List[str]) -> None:
+        """Re-lists images whose results were saved by a previous engine run as completed.
+
+        Their segments are loaded lazily from disk when first requested, so the UI can
+        reopen the previous session after a restart or crash.
+        """
+        with self._lock:
+            if self._is_running or self._items or not image_names:
+                return
+            self._batch_id = f"restored_{int(time.time() * 1000)}"
+            self._images_order = list(image_names)
+            self._pending_list = []
+            self._completed_count = len(image_names)
+            self._failed_count = 0
+            self._current_stage = "restored"
+            self._items = {
+                name: {
+                    "image_name": name, "status": "completed", "stage": "ready", "error": None,
+                    "corals_count": 0, "coverage_pct": 0.0, "bleaching_prevalence_pct": 0.0,
+                    "summary": None, "segments": None, "health_summary": None, "scene_eval": None,
+                    "overlay_base64": None, "restored": True,
+                }
+                for name in image_names
+            }
+
+    def update_image_result(self, image_name: str, fields: Dict[str, Any]) -> None:
+        """Replaces a finished image's results (used when a person saves edits)."""
+        with self._lock:
+            item = self._items.get(image_name)
+            if item is not None:
+                item.update(fields)
 
     def get_status(self) -> Dict[str, Any]:
         with self._lock:
@@ -492,3 +527,9 @@ class BatchProcessor:
             item["health_summary"] = health_summary
             item["scene_eval"] = full_image_eval
             item["overlay_base64"] = overlay_b64
+
+        if self._on_image_done:
+            try:
+                self._on_image_done(img_name)
+            except Exception:
+                traceback.print_exc()

@@ -13,6 +13,7 @@ from PIL import Image
 import numpy as np
 import pandas as pd
 
+from fastapi.responses import FileResponse
 from fastapi import APIRouter, HTTPException, Response
 from fastapi.responses import JSONResponse
 
@@ -131,6 +132,15 @@ def load_sample_to_store(payload: Dict[str, str]):
     raise HTTPException(status_code=404, detail=f"Sample '{filename}' not found")
 
 
+@router.get("/api/images/saved/{image_name}")
+def get_saved_image(image_name: str):
+    """Serves an image whose results were saved to disk, so a restored session can show it."""
+    path = state.image_session.image_path(image_name)
+    if not state.image_session.has(image_name):
+        raise HTTPException(status_code=404, detail=f"No saved results for '{image_name}'")
+    return FileResponse(path, media_type="image/png")
+
+
 @router.post("/api/analysis/segment")
 def segment_image(req: SegmentRequest):
     """Runs CoralSCOP SAM segmentation on a registered image."""
@@ -204,6 +214,8 @@ def enrich_image(req: EnrichRequest):
         )
 
     img_name = req.image_name
+    if img_name not in state._IMAGE_STORE:
+        state.restore_image_result(img_name)
     if img_name not in state._IMAGE_STORE:
         raise HTTPException(status_code=404, detail=f"Image '{img_name}' not loaded")
 
@@ -301,6 +313,8 @@ def enrich_image(req: EnrichRequest):
             "bbox": [int(v) for v in m["bbox"]] if m.get("bbox") else None,
         })
 
+    state.persist_image_result(img_name)
+
     return {
         "summary": summary_stats,
         "segments": table_records,
@@ -313,6 +327,8 @@ def enrich_image(req: EnrichRequest):
 def render_overlay(req: OverlayRequest):
     """Renders high-contrast segmentation overlay on image canvas."""
     img_name = req.image_name
+    if img_name not in state._IMAGE_STORE:
+        state.restore_image_result(img_name)
     if img_name not in state._IMAGE_STORE:
         raise HTTPException(status_code=404, detail=f"Image '{img_name}' not loaded")
 
@@ -372,6 +388,8 @@ def get_image_polygons(image_name: str):
             if os.path.isfile(target):
                 state._IMAGE_STORE[image_name] = Image.open(target).convert("RGB")
                 break
+        if image_name not in state._IMAGE_STORE:
+            state.restore_image_result(image_name)
         if image_name not in state._IMAGE_STORE:
             raise HTTPException(status_code=404, detail=f"Image '{image_name}' not loaded in session")
 
@@ -536,6 +554,8 @@ def save_manual_annotations(req: SaveAnnotationsRequest):
     """
     img_name = req.image_name
     if img_name not in state._IMAGE_STORE:
+        state.restore_image_result(img_name)
+    if img_name not in state._IMAGE_STORE:
         if req.image_data and req.image_data.startswith("data:"):
             header, b64_str = req.image_data.split(",", 1)
             raw_bytes = base64.b64decode(b64_str)
@@ -692,9 +712,11 @@ def save_manual_annotations(req: SaveAnnotationsRequest):
     overlay_data_url = f"data:image/png;base64,{base64_str}"
     state._OVERLAY_CACHE[img_name] = overlay_data_url
 
-    # Update batch processor results if present
-    if state.batch_processor and hasattr(state.batch_processor, "_results") and img_name in state.batch_processor._results:
-        state.batch_processor._results[img_name].update({
+    state._OVERLAY_CACHE[f"{img_name}_default"] = overlay_data_url
+
+    # Update the batch item so the result endpoint serves the edited colonies
+    if state.batch_processor:
+        state.batch_processor.update_image_result(img_name, {
             "status": "completed",
             "corals_count": len(masks_info),
             "coverage_pct": coral_coverage_pct,
@@ -704,6 +726,9 @@ def save_manual_annotations(req: SaveAnnotationsRequest):
             "health_summary": health_summary,
             "overlay_base64": overlay_data_url,
         })
+
+    # Keep the human edits on disk so they survive a restart or crash
+    state.persist_image_result(img_name, human_edited=True)
 
     return {
         "status": "success",
@@ -723,6 +748,9 @@ def get_analysis_result(image_name: str):
     """
     # 1. Check BatchProcessor items
     item = state.batch_processor.get_image_result(image_name) if state.batch_processor else None
+    if not (item and item.get("status") == "completed" and item.get("segments")):
+        # Results saved by a previous engine run are loaded back from disk on first request
+        state.restore_image_result(image_name)
     if item and item.get("status") == "completed" and item.get("segments"):
         return {
             "status": "completed",
@@ -818,6 +846,8 @@ def export_coco(req: ExportCocoRequest):
     """Builds and returns standard COCO JSON format."""
     img_name = req.image_name
     if img_name not in state._IMAGE_STORE:
+        state.restore_image_result(img_name)
+    if img_name not in state._IMAGE_STORE:
         raise HTTPException(status_code=404, detail=f"Image '{img_name}' not loaded")
 
     pil_img = state._IMAGE_STORE[img_name]
@@ -847,6 +877,7 @@ def export_coco(req: ExportCocoRequest):
 def export_csv(req: ExportCocoRequest):
     """Exports segments table as CSV text."""
     img_name = req.image_name
+    state.restore_image_result(img_name)
     matching_keys = [k for k in state._ENRICH_CACHE.keys() if k.startswith(f"{img_name}_") and k.endswith(f"_{req.min_area_px}")]
     if not matching_keys:
         matching_keys = [k for k in state._ENRICH_CACHE.keys() if k.startswith(f"{img_name}_")]

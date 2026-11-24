@@ -148,6 +148,11 @@ export function getSampleImageUrl(filename: string): string {
   return `${API_BASE}/samples/image/${encodeURIComponent(filename)}`;
 }
 
+/** Image whose results were saved to disk by the engine (used to reopen a previous session). */
+export function getSavedImageUrl(imageName: string): string {
+  return `${API_BASE}/images/saved/${encodeURIComponent(imageName)}`;
+}
+
 export async function registerImage(filename: string, dataUrl: string): Promise<any> {
   const res = await fetch(`${API_BASE}/images/register`, {
     method: "POST",

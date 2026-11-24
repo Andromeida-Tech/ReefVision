@@ -8,6 +8,7 @@ import {
   Trash2,
   ArrowRight,
   Film,
+  History,
 } from "lucide-react";
 import JSZip from "jszip";
 import { BrandLogo } from "../components/BrandLogo";
@@ -33,6 +34,7 @@ import {
   setDevicePreference,
   getSamples,
   getSampleImageUrl,
+  getSavedImageUrl,
   registerImage,
   loadSampleToStore,
   startBatch,
@@ -631,6 +633,12 @@ export const UploadView: React.FC<UploadViewProps> = ({
     onLaunchVideoStudio?.(videoItem, videoJobStatus.job_id);
   };
 
+  // Image results saved by a previous engine run (restored after a restart or crash)
+  const restoredImages: LoadedImage[] =
+    batchStatus?.batch_id?.startsWith("restored_") && activeBatchImages.length === 0
+      ? batchStatus.images_order.map((name) => ({ name, dataUrl: getSavedImageUrl(name) }))
+      : [];
+
   const handleLaunchStudioNow = () => {
     if (activeBatchImages.length > 0) {
       onLaunchStudio(activeBatchImages);
@@ -886,6 +894,28 @@ export const UploadView: React.FC<UploadViewProps> = ({
                   </button>
                 </div>
               </div>
+
+              {/* Previous image session restored from disk after a restart */}
+              {restoredImages.length > 0 && activeTab !== "video" && (
+                <div className="shrink-0 mb-2 px-3.5 py-2 rounded-xl bg-teal-50/90 border border-teal-200 text-teal-900 text-xs flex items-center justify-between gap-3 shadow-xs">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <History size={14} className="shrink-0 text-teal-700" />
+                    <span className="font-bold shrink-0">Previous session restored:</span>
+                    <span className="text-slate-600 truncate">
+                      {restoredImages.length} analysed image{restoredImages.length === 1 ? "" : "s"}, including saved edits
+                    </span>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => onLaunchStudio(restoredImages)}
+                    className="h-6 px-2.5 text-[10px] font-bold border-teal-300 text-teal-800 bg-white hover:bg-teal-100 gap-1 shrink-0"
+                  >
+                    <span>Open in Studio</span>
+                    <ArrowRight size={10} />
+                  </Button>
+                </div>
+              )}
 
               {/* Ongoing Video Transect Alert Banner (when viewing other tabs) */}
               {videoJobStatus &&
