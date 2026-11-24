@@ -287,7 +287,7 @@ section.block > h3 a.k:hover{text-decoration:underline}
 <header class="cover" id="top">
   <div class="brandline">
     <span class="logo-pill"><img src="img/andromeida_logo.png" alt="Andromeida" width="170" height="22"></span>
-    <div class="meta"><span>Handover guide · v1.0</span><span>November 2026</span><span>Repository: CoralSeg (Reef Vision Studio 0.1.0)</span><a class="dl" href="Reef-Vision-Handover-Guide.pdf" download>Download PDF ↓</a></div>
+    <div class="meta"><span>Handover guide · v1.0</span><span>November 2026</span><span>Repository: CoralSeg (Reef Vision Studio 0.1.1)</span><a class="dl" href="Reef-Vision-Handover-Guide.pdf" download>Download PDF ↓</a></div>
   </div>
   <h1>Reef Vision Studio, from first launch to file tree.</h1>
   <p class="lede">Everything a new owner needs to run, understand and extend Andromeida's desktop application for segmenting, classifying and health-scoring coral colonies in underwater survey images and video.</p>
@@ -358,7 +358,7 @@ section.block > h3 a.k:hover{text-decoration:underline}
       <li><a href="#access"><span>7.4</span>Who manages access</a></li>
       <li><a href="#recovery"><span>7.5</span>Shutdown and crash recovery</a></li>
       <li class="lv3"><a href="#recovery-steps">What a user should do</a></li>
-      <li><a href="#fixes"><span>7.6</span>Issues fixed after v0.1.0</a></li>
+      <li><a href="#fixes"><span>7.6</span>Issues fixed in v0.1.1</a></li>
     </ol></div>
     <div class="cg k8"><a class="cg-h" href="#status"><span>08</span>Current status &amp; ownership</a><ol>
       <li><a href="#summary"><span>8.1</span>Status on one page</a></li>
@@ -416,7 +416,7 @@ section.block > h3 a.k:hover{text-decoration:underline}
   <a class="sub" href="#documented-release">Release &amp; models</a>
   <a class="sub" href="#access">Access</a>
   <a class="sub" href="#recovery">Crash recovery</a>
-  <a class="sub" href="#fixes">Fixes after v0.1.0</a>
+  <a class="sub" href="#fixes">Fixed in v0.1.1</a>
   <a href="#status"><i style="background:#D6336C"></i>Status &amp; owners</a>
   <a class="sub" href="#summary">One-page summary</a>
   <a class="sub" href="#open-items">Open items</a>
@@ -1049,12 +1049,13 @@ colab run --gpu T4 backend/bench_app_flow.py</pre>
   <section class="block" id="documented-release">
     <h3><a class="k" href="#documented-release">7.1</a>The documented release</h3>
     <dl class="kv kv-wide">
-      <dt>Release</dt><dd><b>v0.1.0</b> (app version 0.1.0 in <code>package.json</code> and <code>src-tauri/tauri.conf.json</code>)</dd>
-      <dt>Git commit</dt><dd><code>09314d7</code> on <code>main</code>, tagged <code>v0.1.0</code> in <a href="https://github.com/Andromeida-Tech/Andromeida-ReefVision">Andromeida-Tech/Andromeida-ReefVision</a>. Everything this guide describes is in that commit, except the restart and crash fixes in <code>fe91aab</code> (<a href="#fixes">7.6</a>), which are on <code>main</code> but not yet in a release.</dd>
-      <dt>Installer</dt><dd><code>Andromeida-Reef-Vision-Studio_0.1.0_aarch64.dmg</code> (10.9 MB, macOS on Apple Silicon), attached to the <a href="https://github.com/Andromeida-Tech/Andromeida-ReefVision/releases/tag/v0.1.0">v0.1.0 GitHub release</a>. SHA-256 <code>6a1456fcc41a…aac5c</code>.</dd>
-      <dt>Built on</dt><dd>24 November 2026, from commit <code>09314d7</code> with no local changes, using <code>npm run tauri build</code>.</dd>
+      <dt>Release</dt><dd><b>v0.1.1</b>, the current release (app version 0.1.1 in <code>package.json</code>, <code>src-tauri/tauri.conf.json</code> and <code>Cargo.toml</code>). It adds the restart and crash fixes in <a href="#fixes">7.6</a> to v0.1.0.</dd>
+      <dt>Git commit</dt><dd><code>edd042a</code> on <code>main</code>, tagged <code>v0.1.1</code> in <a href="https://github.com/Andromeida-Tech/Andromeida-ReefVision">Andromeida-Tech/Andromeida-ReefVision</a>. Everything this guide describes is in that commit; the guide itself was updated in the commits after it.</dd>
+      <dt>Installer</dt><dd><code>Andromeida-Reef-Vision-Studio_0.1.1_aarch64.dmg</code> (10.9 MB, macOS on Apple Silicon), attached to the <a href="https://github.com/Andromeida-Tech/Andromeida-ReefVision/releases/tag/v0.1.1">v0.1.1 GitHub release</a>, marked Latest. SHA-256 <code>4857c4206b85…5ca6bfe9</code>.</dd>
+      <dt>Built on</dt><dd>24 November 2026, from commit <code>edd042a</code> with no local changes, using <code>npm run tauri build</code>. The installer was checked to report version 0.1.1 and to connect to a running engine.</dd>
+      <dt>Previous</dt><dd><a href="https://github.com/Andromeida-Tech/Andromeida-ReefVision/releases/tag/v0.1.0">v0.1.0</a> (<code>09314d7</code>, same day), the first documented release, without the fixes.</dd>
     </dl>
-    <div class="callout warn" id="installer-limits"><span class="lbl">Read before installing</span><p>The installer contains the desktop window only, not the Python engine. The app looks for <code>.venv</code> and <code>backend/run_server.py</code> in the folder it is started from, so a copy opened from Applications cannot start the engine itself. Start the engine first from a repository checkout (<code>./start_backend.sh</code>), then open the app: it finds the engine on port 8000 and connects. The build is also unsigned, so macOS asks for confirmation the first time (Control-click the app, then <b>Open</b>). A self-contained, signed installer is an <a href="#open-items">open item</a>.</p></div>
+    <div class="callout warn" id="installer-limits"><span class="lbl">Read before installing</span><p>The installer contains the desktop window only, not the Python engine. The app looks for <code>.venv</code> and <code>backend/run_server.py</code> in the folder it is started from, so a copy opened from Applications cannot start the engine itself. Start the engine first from a repository checkout at the same tag (<code>git checkout v0.1.1</code>, then <code>./start_backend.sh</code>), then open the app: it finds the engine on port 8000 and connects. The build is also unsigned, so macOS asks for confirmation the first time (Control-click the app, then <b>Open</b>). A self-contained, signed installer is an <a href="#open-items">open item</a>.</p></div>
 
     <h4 id="model-versions">Model versions</h4>
     <p class="muted" style="max-width:72ch">All five files come from <a href="https://huggingface.co/harsh-awasthi/Andromeida-ReefVision-ONNX/tree/a8a927c429a091bad13535d4788e2cdd25f7bb8c">harsh-awasthi/Andromeida-ReefVision-ONNX at revision <code>a8a927c</code></a> (last changed 11 September 2026). The upstream models they were converted from are described in <a href="#three-models">2.1</a>.</p>
@@ -1087,7 +1088,7 @@ colab run --gpu T4 backend/bench_app_flow.py</pre>
     <h3><a class="k" href="#setup">7.3</a>Setting up a new machine</h3>
     <ol class="steps">
       <li><div><b>Get access</b><p>Ask Andromeida for access to the GitHub organisation repository (<a href="#access">7.4</a>). The model repository is public, so no account is needed to download models.</p></div></li>
-      <li><div><b>Clone and install</b><p><code>git clone https://github.com/Andromeida-Tech/Andromeida-ReefVision.git</code>, then <code>npm install</code> and <code>npm run setup:backend</code> (needs Python 3.10+, Node 20+, and Rust for desktop builds).</p></div></li>
+      <li><div><b>Clone and install</b><p><code>git clone https://github.com/Andromeida-Tech/Andromeida-ReefVision.git</code>, then <code>git checkout v0.1.1</code> so the engine matches the installer, <code>npm install</code> and <code>npm run setup:backend</code> (needs Python 3.10+, Node 20+, and Rust for desktop builds).</p></div></li>
       <li><div><b>Run</b><p><code>npm run dev</code> starts the engine and the UI together; <code>npm run tauri dev</code> opens the desktop window. With the installer, start the engine with <code>./start_backend.sh</code> first.</p></div></li>
       <li><div><b>First launch</b><p>Click <b>Download Foundation Models Now</b> (about 735 MB, <a href="#first-launch">2.3</a>). After that the app works offline.</p></div></li>
       <li><div><b>No GPU locally</b><p>Use <code>npm run colab</code> for a T4 runtime with a public URL, and always finish with <code>npm run colab:stop</code> (<a href="#run">6.3</a>).</p></div></li>
@@ -1115,10 +1116,10 @@ colab run --gpu T4 backend/bench_app_flow.py</pre>
         <li><b>Normal shutdown</b>: SIGTERM, which is what Ctrl+C on <code>npm run dev</code> sends.</li>
         <li><b>Crash</b>: SIGKILL. <b>Closing the desktop window is also a SIGKILL</b>: the Tauri shell stops the engine with <code>child.kill()</code>, so for the engine, quitting the app and a crash are the same event.</li>
       </ul>
-      <p>The first round found four problems in v0.1.0. They were fixed the same day in commit <code>fe91aab</code> (<a href="#fixes">7.6</a>) and the tests were run again. In the table, <b>Before</b> is v0.1.0 and <b>Now</b> is <code>main</code> after the fixes. Normal shutdown and crash now behave the same in every case.</p>
+      <p>The first round found four problems in v0.1.0. They were fixed the same day (commit <code>fe91aab</code>, <a href="#fixes">7.6</a>), the tests were run again, and the fixes shipped in v0.1.1. In the table, <b>Before</b> is v0.1.0 and <b>Now</b> is v0.1.1. Normal shutdown and crash now behave the same in every case.</p>
     </div>
     <div class="tbl"><table class="recov">
-      <thead><tr><th>Work in progress</th><th>Before (v0.1.0)</th><th>Now (after <code>fe91aab</code>)</th></tr></thead>
+      <thead><tr><th>Work in progress</th><th>Before (v0.1.0)</th><th>Now (v0.1.1)</th></tr></thead>
       <tbody>
         <tr><td><b>Image results and saved edits</b></td>
           <td><span class="st bad">Lost</span>After restart the image reported <span class="state">pending</span> with 0 colonies, after both a normal shutdown and a crash.</td>
@@ -1170,8 +1171,8 @@ colab run --gpu T4 backend/bench_app_flow.py</pre>
   </section>
 
   <section class="block" id="fixes">
-    <h3><a class="k" href="#fixes">7.6</a>Issues fixed after v0.1.0</h3>
-    <p class="muted" style="max-width:72ch">All in commit <code>fe91aab</code> on <code>main</code>. They are not yet in a tagged release or installer: cutting v0.1.1 is an <a href="#open-items">open item</a>.</p>
+    <h3><a class="k" href="#fixes">7.6</a>Issues fixed in v0.1.1</h3>
+    <p class="muted" style="max-width:72ch">Made in commit <code>fe91aab</code> and released in <a href="https://github.com/Andromeida-Tech/Andromeida-ReefVision/releases/tag/v0.1.1">v0.1.1</a> (<code>edd042a</code>).</p>
     <div class="tbl"><table class="fixlist">
       <thead><tr><th>Issue</th><th>Fix</th><th>Verified</th></tr></thead>
       <tbody>
@@ -1196,7 +1197,7 @@ colab run --gpu T4 backend/bench_app_flow.py</pre>
 
   <section class="block onepage" id="summary">
     <h3><a class="k" href="#summary">8.1</a>Status on one page</h3>
-    <p class="as-of">As of 24 November 2026 · release v0.1.0 (<code>09314d7</code>) plus fixes on <code>main</code> (<code>fe91aab</code>) · models <code>a8a927c</code></p>
+    <p class="as-of">As of 24 November 2026 · release v0.1.1 (<code>edd042a</code>) · models <code>a8a927c</code></p>
     <div class="sum-grid">
       <div class="sum works"><h4>Works today</h4><ul>
         <li>Image flow, single and batch: segmentation, genus, growth form and bleaching per colony, the mask editor with SAM smart click, and every export.</li>
@@ -1220,7 +1221,7 @@ colab run --gpu T4 backend/bench_app_flow.py</pre>
         <p class="muted">Done when: at least one real transect is processed, reviewed and delivered, and the issues it exposes are fixed or logged.</p>
       </div>
     </div>
-    <div class="sum-risks"><b>Top risks:</b> accuracy is unvalidated (IoU ≈ 0.71 after 25 flow-only frames) · the bleaching model is AGPL-3.0 · the installer is not self-contained · the restart fixes are not yet in a release.</div>
+    <div class="sum-risks"><b>Top risks:</b> accuracy is unvalidated (IoU ≈ 0.71 after 25 flow-only frames) · the bleaching model is AGPL-3.0 · the installer is not self-contained.</div>
   </section>
 
   <section class="block" id="open-items">
@@ -1233,15 +1234,15 @@ colab run --gpu T4 backend/bench_app_flow.py</pre>
         <tr><td><b>Bleaching model licence</b>: AGPL-3.0 (<a href="#licensing">6.4</a>)</td><td>Andromeida (decision); Harsh Awasthi (replacement if needed)</td><td>Legal review and plans for commercial distribution</td><td><span class="st part">Open</span></td></tr>
         <tr><td><b>Move models to an Andromeida Hugging Face account</b> and pin the revision</td><td>Harsh Awasthi (upload, code change); Andromeida (account)</td><td>An Andromeida Hugging Face organisation</td><td><span class="st part">Open</span></td></tr>
         <tr><td><b>Self-contained, signed installer</b> (bundle the engine)</td><td>Harsh Awasthi</td><td>An Apple Developer ID from Andromeida for signing and notarisation</td><td><span class="st part">Open</span></td></tr>
-        <tr><td><b>Keep image results and edits on disk</b></td><td>Harsh Awasthi</td><td>None</td><td><span class="st ok">Fixed</span> <code>fe91aab</code></td></tr>
+        <tr><td><b>Keep image results and edits on disk</b></td><td>Harsh Awasthi</td><td>None</td><td><span class="st ok">Fixed</span> <code>v0.1.1</code></td></tr>
         <tr><td><b>Resume interrupted video jobs</b> from the last saved frame</td><td>Harsh Awasthi</td><td>None</td><td><span class="st part">Open</span></td></tr>
-        <tr><td><b>Write exports atomically</b> (no half-written MP4 after a crash), rebuild cut-off exports, and stop marking finished jobs <span class="state">Interrupted</span></td><td>Harsh Awasthi</td><td>None</td><td><span class="st ok">Fixed</span> <code>fe91aab</code></td></tr>
+        <tr><td><b>Write exports atomically</b> (no half-written MP4 after a crash), rebuild cut-off exports, and stop marking finished jobs <span class="state">Interrupted</span></td><td>Harsh Awasthi</td><td>None</td><td><span class="st ok">Fixed</span> <code>v0.1.1</code></td></tr>
         <tr><td><b>Graceful engine stop</b> when the window closes (SIGTERM before kill), so an active video job is cancelled cleanly</td><td>Harsh Awasthi</td><td>None</td><td><span class="st part">Open</span></td></tr>
         <tr><td><b>Edit video results</b> (review only today)</td><td>Harsh Awasthi</td><td>Field-trial feedback on what reviewers need</td><td><span class="st part">Open</span></td></tr>
         <tr><td><b>Performance</b>: overlap decode with flow, NVENC or proxy-resolution MP4</td><td>Harsh Awasthi</td><td>Field-trial timings</td><td><span class="st part">Open</span></td></tr>
         <tr><td><b>UI fixes</b>: download progress at 0%, early frame 404s, Colab sample library and export path</td><td>Harsh Awasthi</td><td>None</td><td><span class="st part">Open</span></td></tr>
         <tr><td><b>Keep the two GitHub repositories in sync</b> at every release</td><td>Harsh Awasthi</td><td>Write access granted by Andromeida</td><td><span class="st part">Open</span></td></tr>
-        <tr><td><b>Cut release v0.1.1</b> with the fixes in <a href="#fixes">7.6</a>: tag, installer, release notes</td><td>Harsh Awasthi</td><td>None</td><td><span class="st part">Open</span></td></tr>
+        <tr><td><b>Cut release v0.1.1</b> with the fixes in <a href="#fixes">7.6</a>: tag, installer, release notes</td><td>Harsh Awasthi</td><td>None</td><td><span class="st ok">Done</span> <code>v0.1.1</code></td></tr>
 </tbody>
     </table></div>
   </section>
