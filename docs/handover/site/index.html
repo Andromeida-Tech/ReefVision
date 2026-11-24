@@ -14,6 +14,8 @@
   --c4:#1864AB; --t4:#E7F5FF; /* video flow */
   --c5:#5F3DC4; --t5:#F3F0FF; /* stack */
   --c6:#8F5F00; --t6:#FFF9DB; /* files */
+  --c7:#0B7285; --t7:#E3FAFC; /* release */
+  --c8:#A61E4D; --t8:#FFF0F6; /* status */
   --bad:#C92A2A; --badt:#FFF5F5; --good:#087F5B;
   --code-bg:#0F1A2E; --code-ink:#DCE6F2;
   --f-display:"Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -23,12 +25,12 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#0E131C; --surface:#151C28; --plate:#FFFFFF; --line:#273142; --ink:#E8ECF2; --muted:#AEB7C6; --faint:#8F99AA;
   --c1:#FF9A5C; --t1:#2A1A10; --c2:#FFA94D; --t2:#2B1C0E; --c3:#4CD4A4; --t3:#0F2620; --c4:#74B8F5; --t4:#0F2033;
-  --c5:#B197FC; --t5:#1E1934; --c6:#F5C15A; --t6:#2A230F; --bad:#FF8787; --badt:#2C1517; --good:#4CD4A4;
+  --c5:#B197FC; --t5:#1E1934; --c6:#F5C15A; --t6:#2A230F; --c7:#66D9E8; --t7:#0B2A30; --c8:#F783AC; --t8:#2E1320; --bad:#FF8787; --badt:#2C1517; --good:#4CD4A4;
   --code-bg:#0A101A; --code-ink:#DCE6F2; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0E131C; --surface:#151C28; --plate:#FFFFFF; --line:#273142; --ink:#E8ECF2; --muted:#AEB7C6; --faint:#8F99AA;
   --c1:#FF9A5C; --t1:#2A1A10; --c2:#FFA94D; --t2:#2B1C0E; --c3:#4CD4A4; --t3:#0F2620; --c4:#74B8F5; --t4:#0F2033;
-  --c5:#B197FC; --t5:#1E1934; --c6:#F5C15A; --t6:#2A230F; --bad:#FF8787; --badt:#2C1517; --good:#4CD4A4;
+  --c5:#B197FC; --t5:#1E1934; --c6:#F5C15A; --t6:#2A230F; --c7:#66D9E8; --t7:#0B2A30; --c8:#F783AC; --t8:#2E1320; --bad:#FF8787; --badt:#2C1517; --good:#4CD4A4;
   --code-bg:#0A101A; --code-ink:#DCE6F2; color-scheme:dark}
 
 *{box-sizing:border-box}
@@ -47,8 +49,8 @@ code,kbd{font-family:var(--f-mono);font-size:.86em;background:var(--surface);bor
 @media (max-width:1000px){.rail{display:none}}
 
 /* stripe + cover */
-.stripe{display:grid;grid-template-columns:repeat(6,1fr);height:10px}
-.stripe span:nth-child(1){background:#F76707}.stripe span:nth-child(2){background:#E8590C}.stripe span:nth-child(3){background:#0CA678}.stripe span:nth-child(4){background:#1C7ED6}.stripe span:nth-child(5){background:#7048E8}.stripe span:nth-child(6){background:#F59F00}
+.stripe{display:grid;grid-template-columns:repeat(8,1fr);height:10px}
+.stripe span:nth-child(1){background:#F76707}.stripe span:nth-child(2){background:#E8590C}.stripe span:nth-child(3){background:#0CA678}.stripe span:nth-child(4){background:#1C7ED6}.stripe span:nth-child(5){background:#7048E8}.stripe span:nth-child(6){background:#F59F00}.stripe span:nth-child(7){background:#1098AD}.stripe span:nth-child(8){background:#D6336C}
 .cover{padding-block:48px 24px;display:flex;flex-direction:column;gap:28px}
 .brandline{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
 .logo-pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:10px 18px;display:inline-flex}
@@ -90,11 +92,11 @@ h4{font-size:18px;font-weight:700}
 .muted{color:var(--muted)}
 
 /* chapter colour plumbing */
-.k1{--c:var(--c1);--t:var(--t1)}.k2{--c:var(--c2);--t:var(--t2)}.k3{--c:var(--c3);--t:var(--t3)}.k4{--c:var(--c4);--t:var(--t4)}.k5{--c:var(--c5);--t:var(--t5)}.k6{--c:var(--c6);--t:var(--t6)}
-.k1 .ch-head{background:#FFF4E6}.k2 .ch-head{background:#FFE8CC}.k3 .ch-head{background:#E6FCF5}.k4 .ch-head{background:#E7F5FF}.k5 .ch-head{background:#F3F0FF}.k6 .ch-head{background:#FFF9DB}
-.k1 .ch-num{color:#B33A06}.k2 .ch-num{color:#A33608}.k3 .ch-num{color:#066649}.k4 .ch-num{color:#124F86}.k5 .ch-num{color:#4C2FA8}.k6 .ch-num{color:#7A5100}
+.k1{--c:var(--c1);--t:var(--t1)}.k2{--c:var(--c2);--t:var(--t2)}.k3{--c:var(--c3);--t:var(--t3)}.k4{--c:var(--c4);--t:var(--t4)}.k5{--c:var(--c5);--t:var(--t5)}.k6{--c:var(--c6);--t:var(--t6)}.k7{--c:var(--c7);--t:var(--t7)}.k8{--c:var(--c8);--t:var(--t8)}
+.k1 .ch-head{background:#FFF4E6}.k2 .ch-head{background:#FFE8CC}.k3 .ch-head{background:#E6FCF5}.k4 .ch-head{background:#E7F5FF}.k5 .ch-head{background:#F3F0FF}.k6 .ch-head{background:#FFF9DB}.k7 .ch-head{background:#E3FAFC}.k8 .ch-head{background:#FFF0F6}
+.k1 .ch-num{color:#B33A06}.k2 .ch-num{color:#A33608}.k3 .ch-num{color:#066649}.k4 .ch-num{color:#124F86}.k5 .ch-num{color:#4C2FA8}.k6 .ch-num{color:#7A5100}.k7 .ch-num{color:#0B7285}.k8 .ch-num{color:#A61E4D}
 .chapter .k{background:var(--t);color:var(--c)}
-.toc a.k1,.toc a.k2,.toc a.k3,.toc a.k4,.toc a.k5,.toc a.k6{background:var(--t);color:var(--c)}
+.toc a.k1,.toc a.k2,.toc a.k3,.toc a.k4,.toc a.k5,.toc a.k6,.toc a.k7,.toc a.k8{background:var(--t);color:var(--c)}
 
 /* figures */
 figure{margin:0;display:flex;flex-direction:column;gap:10px}
@@ -178,6 +180,25 @@ pre .c{color:#7F93AD}
 .sources{font-size:14px;color:var(--muted);display:flex;flex-direction:column;gap:6px;padding-left:1.1em;margin:0}
 footer{border-top:1px solid var(--line);padding-block:28px;font-size:13px;color:var(--faint);display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
 
+
+/* chapters 07-08: text-only chapter heads, one-page status summary */
+.ch-head.noimg{min-height:190px;align-items:center}
+.ch-head.noimg .ch-title{max-width:min(70%,640px)}
+.ch-big{grid-area:1/1;justify-self:end;align-self:center;margin-right:clamp(16px,4vw,48px);font-family:var(--f-display);font-weight:800;font-size:clamp(90px,14vw,170px);line-height:1;letter-spacing:-.05em;color:#FFFFFF;opacity:.75}
+.k7 .ch-big{color:#99E9F2}.k8 .ch-big{color:#FCC2D7}
+.kv-wide{font-size:15px;gap:10px 20px}
+.as-of{font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.sum{border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);background:var(--surface)}
+.sum h4{font-size:16px}
+.sum ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:5px;font-size:14.5px;color:var(--muted)}
+.sum p{font-size:14.5px}
+.sum.works{border-top:4px solid var(--good)}.sum.tested{border-top:4px solid var(--c4)}.sum.next{border-top:4px solid var(--c8);background:var(--t8)}
+.sum .ms{font-family:var(--f-display);font-size:22px;font-weight:800;color:var(--c8);line-height:1.2}
+.sum-risks{font-size:14px;color:var(--muted);border-left:4px solid var(--bad);padding:8px 14px;background:var(--badt);border-radius:0 10px 10px 0}
+table.owners td:nth-child(2){white-space:normal;min-width:150px}
+@media (max-width:640px){.ch-big{display:none}.ch-head.noimg .ch-title{max-width:none}}
+
 /* navigation: contents page, chapter nav, self-linking section chips */
 [id]{scroll-margin-top:24px}
 section.block > h3 a.k{text-decoration:none}
@@ -208,7 +229,7 @@ section.block > h3 a.k:hover{text-decoration:underline}
   :root,:root[data-theme="dark"],:root:not([data-theme="light"]){
     --bg:#FFFFFF; --surface:#F7F8FA; --plate:#FFFFFF; --line:#E3E6EC; --ink:#1B1F2A; --muted:#4F5869; --faint:#6B7383;
     --c1:#B33A06; --t1:#FFF4E6; --c2:#9A3412; --t2:#FFE8CC; --c3:#087F5B; --t3:#E6FCF5; --c4:#1864AB; --t4:#E7F5FF;
-    --c5:#5F3DC4; --t5:#F3F0FF; --c6:#8F5F00; --t6:#FFF9DB; --bad:#C92A2A; --badt:#FFF5F5; --good:#087F5B;
+    --c5:#5F3DC4; --t5:#F3F0FF; --c6:#8F5F00; --t6:#FFF9DB; --c7:#0B7285; --t7:#E3FAFC; --c8:#A61E4D; --t8:#FFF0F6; --bad:#C92A2A; --badt:#FFF5F5; --good:#087F5B;
     --code-bg:#0F1A2E; --code-ink:#DCE6F2; color-scheme:light}
   html{scroll-behavior:auto}
   body{font-size:15px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -236,10 +257,12 @@ section.block > h3 a.k:hover{text-decoration:underline}
   .chnav{order:-1;border-top:0;padding-top:0;margin-bottom:-12px}
   .chnav a{padding:4px 12px;font-size:12.5px}
   footer{display:none}
+  .onepage{break-after:page;break-inside:avoid}
+  .sum-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 </style>
 
-<div class="stripe" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<div class="stripe" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
 
 <div class="wrap">
 <header class="cover" id="top">
@@ -257,6 +280,8 @@ section.block > h3 a.k:hover{text-decoration:underline}
     <a class="k4" href="#video">04 · Video flow<small>Legacy SAM 2 pipeline vs optical flow</small></a>
     <a class="k5" href="#stack">05 · Tech stack<small>What each technology is for</small></a>
     <a class="k6" href="#files">06 · File structure<small>Every folder, key files, how to run</small></a>
+    <a class="k7" href="#release">07 · Setup, release &amp; recovery<small>Commit, models, installer, access, crash tests</small></a>
+    <a class="k8" href="#status">08 · Status &amp; ownership<small>One-page summary, owners, worked example</small></a>
   </nav>
 </header>
 
@@ -305,6 +330,20 @@ section.block > h3 a.k:hover{text-decoration:underline}
       <li><a href="#backend-files"><span>6.2</span>Key backend files</a></li>
       <li><a href="#run"><span>6.3</span>Run, build and test</a></li>
       <li><a href="#next"><span>6.4</span>Known issues and next steps</a></li>
+    </ol></div>
+    <div class="cg k7"><a class="cg-h" href="#release"><span>07</span>Setup, release &amp; recovery</a><ol>
+      <li><a href="#documented-release"><span>7.1</span>The documented release</a></li>
+      <li class="lv3"><a href="#model-versions">Model versions</a></li>
+      <li><a href="#test-config"><span>7.2</span>Systems used for testing</a></li>
+      <li><a href="#setup"><span>7.3</span>Setting up a new machine</a></li>
+      <li><a href="#access"><span>7.4</span>Who manages access</a></li>
+      <li><a href="#recovery"><span>7.5</span>Shutdown and crash recovery</a></li>
+      <li class="lv3"><a href="#recovery-steps">What a user should do</a></li>
+    </ol></div>
+    <div class="cg k8"><a class="cg-h" href="#status"><span>08</span>Current status &amp; ownership</a><ol>
+      <li><a href="#summary"><span>8.1</span>Status on one page</a></li>
+      <li><a href="#open-items"><span>8.2</span>Open issues and pending activities</a></li>
+      <li><a href="#worked-example"><span>8.3</span>Worked example: Partner A's transect</a></li>
       <li class="lv3"><a href="#sources">Sources</a></li>
     </ol></div>
   </div>
@@ -353,6 +392,14 @@ section.block > h3 a.k:hover{text-decoration:underline}
   <a class="sub" href="#backend-files">Backend files</a>
   <a class="sub" href="#run">Run &amp; test</a>
   <a class="sub" href="#next">Known issues</a>
+  <a href="#release"><i style="background:#1098AD"></i>Setup &amp; release</a>
+  <a class="sub" href="#documented-release">Release &amp; models</a>
+  <a class="sub" href="#access">Access</a>
+  <a class="sub" href="#recovery">Crash recovery</a>
+  <a href="#status"><i style="background:#D6336C"></i>Status &amp; owners</a>
+  <a class="sub" href="#summary">One-page summary</a>
+  <a class="sub" href="#open-items">Open items</a>
+  <a class="sub" href="#worked-example">Worked example</a>
 </nav>
 
 <main class="main">
@@ -788,8 +835,8 @@ section.block > h3 a.k:hover{text-decoration:underline}
         <tr><td>H100</td><td class="num">5.5 s</td><td class="num">36.5</td><td class="num">1.46</td></tr>
       </tbody>
     </table></div>
-    <p class="muted" style="max-width:72ch">A check run for this guide on a Colab T4 (2 vCPUs) processed the same clip in 16.3 s (13.0 FPS), found 32 colonies over 9 keyframes with 27.8% bleached, and had all exports ready 11.4 s later. Colab's smaller CPU explains the gap to the Modal figures.</p>
-    <div class="callout warn" id="limits"><span class="lbl">Known limits</span><p>Accuracy is not yet validated against ground truth. After about 25 flow-only frames, warped masks match a fresh keyframe detection at IoU ≈ 0.71; edges drift, and tall colonies or newly exposed areas are weaker than with a tracker. Keyframe timing depends on the GPU, so colony counts vary slightly between runs. Next steps are in <a href="#next">6.4</a>.</p></div>
+    <p class="muted" style="max-width:72ch">A check run for this guide on a Colab T4 (2 vCPUs) processed the same clip in 16.3 s (13.0 FPS), tracked 31 colonies over 9 keyframes with 27.8% bleached, and had all exports ready 11.4 s later. Colab's smaller CPU explains the gap to the Modal figures.</p>
+    <div class="callout warn" id="limits"><span class="lbl">Known limits</span><p>Accuracy is not yet validated against ground truth. After about 25 flow-only frames, warped masks match a fresh keyframe detection at IoU ≈ 0.71; edges drift, and tall colonies or newly exposed areas are weaker than with a tracker. Keyframe timing depends on the GPU, so colony counts vary slightly between runs. Next steps are in <a href="#next">6.4</a> and <a href="#open-items">8.2</a>.</p></div>
   </section>
 
   <section class="block" id="video-walk">
@@ -959,6 +1006,7 @@ colab run --gpu T4 backend/bench_app_flow.py</pre>
 
   <section class="block" id="next">
     <h3><a class="k" href="#next">6.4</a>Known issues and next steps</h3>
+    <p class="muted" style="max-width:72ch">Owners and dependencies for each item are in <a href="#open-items">8.2</a>; crash and shutdown behaviour is in <a href="#recovery">7.5</a>.</p>
     <div class="cards">
       <div class="card" id="licensing" style="--c:var(--bad)"><span class="tag">Licensing</span><p>The bleaching model is <b>AGPL-3.0</b>. Check obligations before distributing the app commercially, or replace the model. CoralSCOP is Apache-2.0 and BioCLIP is MIT.</p></div>
       <div class="card"><span class="tag">Accuracy</span><p>Evaluate flow tracking on a labelled clip; warped masks reach IoU ≈ 0.71 after 25 frames (<a href="#limits">known limits</a>).</p></div>
@@ -967,9 +1015,209 @@ colab run --gpu T4 backend/bench_app_flow.py</pre>
     </div>
   </section>
 
+  <nav class="chnav" aria-label="Chapter navigation"><a class="prev" href="#stack">← 05 Tech stack</a><a class="toc-l" href="#contents">Contents</a><a class="nxt" href="#release">07 Setup &amp; release →</a></nav>
+</article>
+
+<!-- ============ 07 RELEASE ============ -->
+<article class="chapter k7" id="release">
+  <div class="ch-head noimg">
+    <div class="ch-title"><span class="ch-num">CHAPTER 07</span><h2>Setup, release &amp; recovery</h2><p>Exactly what was released and tested, who controls access, and what happens to work when the app stops.</p></div>
+    <div class="ch-big" aria-hidden="true">07</div>
+  </div>
+
+  <section class="block" id="documented-release">
+    <h3><a class="k" href="#documented-release">7.1</a>The documented release</h3>
+    <dl class="kv kv-wide">
+      <dt>Release</dt><dd><b>v0.1.0</b> (app version 0.1.0 in <code>package.json</code> and <code>src-tauri/tauri.conf.json</code>)</dd>
+      <dt>Git commit</dt><dd><code>09314d7</code> on <code>main</code>, tagged <code>v0.1.0</code> in <a href="https://github.com/Andromeida-Tech/Andromeida-ReefVision">Andromeida-Tech/Andromeida-ReefVision</a>. Everything this guide describes is in that commit; the guide itself was added in the commits after it.</dd>
+      <dt>Installer</dt><dd><code>Andromeida-Reef-Vision-Studio_0.1.0_aarch64.dmg</code> (10.9 MB, macOS on Apple Silicon), attached to the <a href="https://github.com/Andromeida-Tech/Andromeida-ReefVision/releases/tag/v0.1.0">v0.1.0 GitHub release</a>. SHA-256 <code>6a1456fcc41a…aac5c</code>.</dd>
+      <dt>Built on</dt><dd>24 November 2026, from commit <code>09314d7</code> with no local changes, using <code>npm run tauri build</code>.</dd>
+    </dl>
+    <div class="callout warn" id="installer-limits"><span class="lbl">Read before installing</span><p>The installer contains the desktop window only, not the Python engine. The app looks for <code>.venv</code> and <code>backend/run_server.py</code> in the folder it is started from, so a copy opened from Applications cannot start the engine itself. Start the engine first from a repository checkout (<code>./start_backend.sh</code>), then open the app: it finds the engine on port 8000 and connects. The build is also unsigned, so macOS asks for confirmation the first time (Control-click the app, then <b>Open</b>). A self-contained, signed installer is an <a href="#open-items">open item</a>.</p></div>
+
+    <h4 id="model-versions">Model versions</h4>
+    <p class="muted" style="max-width:72ch">All five files come from <a href="https://huggingface.co/harsh-awasthi/Andromeida-ReefVision-ONNX/tree/a8a927c429a091bad13535d4788e2cdd25f7bb8c">harsh-awasthi/Andromeida-ReefVision-ONNX at revision <code>a8a927c</code></a> (last changed 11 September 2026). The upstream models they were converted from are described in <a href="#three-models">2.1</a>.</p>
+    <div class="tbl"><table>
+      <thead><tr><th>File</th><th>Converted from</th><th>Size</th><th>SHA-256 (first 12)</th></tr></thead>
+      <tbody>
+        <tr><td><code>sam_image_encoder.onnx</code></td><td><a href="#m-coralscop">CoralSCOP</a> (SAM ViT-B) encoder</td><td class="num">359,076,485 B</td><td class="num">031e388c5cb5</td></tr>
+        <tr><td><code>sam_mask_decoder.onnx</code></td><td>CoralSCOP decoder</td><td class="num">23,808,270 B</td><td class="num">fc355b00e81d</td></tr>
+        <tr><td><code>bioclip_visual.onnx</code></td><td><a href="#m-bioclip">ReefNet/finetuned-bioclip</a> image encoder</td><td class="num">345,153,901 B</td><td class="num">f8a0dbc7ea61</td></tr>
+        <tr><td><code>coral_taxonomy_embeddings.npy</code></td><td>BioCLIP text embeddings, 18 labels</td><td class="num">36,992 B</td><td class="num">ae8ec1c9663c</td></tr>
+        <tr><td><code>bleaching_yolo11n.onnx</code></td><td><a href="#m-yolo">NMFS-OSI YOLO11n-cls</a></td><td class="num">6,147,661 B</td><td class="num">51d93832d879</td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout"><span class="lbl">Not pinned yet</span><p>The app downloads whatever is on the repository's <code>main</code> branch (<code>HF_ONNX_REPO_ID</code> in <code>core/models.py</code>, no revision). Any change to that repository, including the planned move to an Andromeida account, changes what new installs receive. Pinning <code>revision="a8a927c…"</code> is an <a href="#open-items">open item</a>.</p></div>
+  </section>
+
+  <section class="block" id="test-config">
+    <h3><a class="k" href="#test-config">7.2</a>Systems used for testing</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>System</th><th>Configuration</th><th>Used for</th></tr></thead>
+      <tbody>
+        <tr><td><b>Local Mac</b></td><td>Apple M5, 16 GB, macOS 27.2.1. Python 3.10.11 in <code>.venv</code>, ONNX Runtime 1.23.2, NumPy 2.2.6, OpenCV 4.11, FastAPI 0.141, Node 26.0, Rust 1.96, Tauri CLI 2.11.4.</td><td>Shutdown and crash tests (<a href="#recovery">7.5</a>), installer build, unit tests.</td></tr>
+        <tr><td><b>Google Colab</b></td><td>NVIDIA T4 16 GB, 2 vCPUs, CUDA execution provider, run with <code>npm run colab</code>.</td><td>Every screenshot in this guide, the image-flow walkthrough and the video check run (<a href="#results">4.4</a>).</td></tr>
+        <tr><td><b>Modal</b></td><td>T4, L4, A10G, L40S, A100-40GB, A100-80GB and H100, one container each (<code>backend/modal_flow.py</code>).</td><td>The SAM 2 vs optical-flow benchmark and the per-GPU table (<a href="#results">4.4</a>).</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="block" id="setup">
+    <h3><a class="k" href="#setup">7.3</a>Setting up a new machine</h3>
+    <ol class="steps">
+      <li><div><b>Get access</b><p>Ask Andromeida for access to the GitHub organisation repository (<a href="#access">7.4</a>). The model repository is public, so no account is needed to download models.</p></div></li>
+      <li><div><b>Clone and install</b><p><code>git clone https://github.com/Andromeida-Tech/Andromeida-ReefVision.git</code>, then <code>npm install</code> and <code>npm run setup:backend</code> (needs Python 3.10+, Node 20+, and Rust for desktop builds).</p></div></li>
+      <li><div><b>Run</b><p><code>npm run dev</code> starts the engine and the UI together; <code>npm run tauri dev</code> opens the desktop window. With the installer, start the engine with <code>./start_backend.sh</code> first.</p></div></li>
+      <li><div><b>First launch</b><p>Click <b>Download Foundation Models Now</b> (about 735 MB, <a href="#first-launch">2.3</a>). After that the app works offline.</p></div></li>
+      <li><div><b>No GPU locally</b><p>Use <code>npm run colab</code> for a T4 runtime with a public URL, and always finish with <code>npm run colab:stop</code> (<a href="#run">6.3</a>).</p></div></li>
+    </ol>
+  </section>
+
+  <section class="block" id="access">
+    <h3><a class="k" href="#access">7.4</a>Who manages access</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>Asset</th><th>Location</th><th>Access managed by</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td><b>Code (source of truth)</b></td><td><a href="https://github.com/Andromeida-Tech/Andromeida-ReefVision">Andromeida-Tech/Andromeida-ReefVision</a> (private)</td><td>Andromeida (organisation admins)</td><td>Harsh Awasthi maintains the code and commits. Releases are tagged here.</td></tr>
+        <tr><td><b>Working repository</b></td><td><a href="https://github.com/harsh-andromeida/coralseg">harsh-andromeida/coralseg</a> (public)</td><td>Harsh Awasthi</td><td>Day-to-day development. It was 63 commits ahead of the organisation repository and was synced to it for this release; keep them in sync at every release.</td></tr>
+        <tr><td><b>Model hosting</b></td><td><a href="https://huggingface.co/harsh-awasthi/Andromeida-ReefVision-ONNX">harsh-awasthi/Andromeida-ReefVision-ONNX</a> (public)</td><td>Andromeida (governs), hosted on Harsh's account today</td><td>Planned move to an Andromeida Hugging Face organisation; then update <code>HF_ONNX_REPO_ID</code> and pin the revision.</td></tr>
+        <tr><td><b>Cloud GPU</b></td><td>Google Colab, Modal</td><td>Harsh Awasthi (personal accounts)</td><td>Colab is the default for GPU tests; Modal only on request, after checking credits.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="block" id="recovery">
+    <h3><a class="k" href="#recovery">7.5</a>Shutdown and crash recovery</h3>
+    <div class="prose">
+      <p>Tested on 24 November 2026 on the local Mac with the real engine: one sample image (segmented, classified, then edited and saved) and a video job on a 150-frame and an 808-frame 1080p clip. The engine was stopped two ways and restarted each time:</p>
+      <ul>
+        <li><b>Normal shutdown</b>: SIGTERM, which is what Ctrl+C on <code>npm run dev</code> sends.</li>
+        <li><b>Crash</b>: SIGKILL. <b>Closing the desktop window is also a SIGKILL</b>: the Tauri shell stops the engine with <code>child.kill()</code>, so for the engine quitting the app and a crash are the same event.</li>
+      </ul>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Work in progress</th><th>Normal shutdown</th><th>Crash or window closed</th></tr></thead>
+      <tbody>
+        <tr><td><b>Image results and saved edits</b></td><td class="lose">Lost. After restart the image reports <em>pending</em> with 0 colonies (8 human-edited colonies before).</td><td class="lose">Lost, same result.</td></tr>
+        <tr><td><b>Exported image files</b> (COCO, CSV, dataset)</td><td class="win">Kept; they are ordinary files on disk.</td><td class="win">Kept.</td></tr>
+        <tr><td><b>Video job, stopped mid-tracking</b></td><td>Frames up to the stop are kept (212 of 808). The job is marked <em>Interrupted</em> and cannot be resumed.</td><td>Same: 201 of 808 kept, <em>Interrupted</em>, no resume.</td></tr>
+        <tr><td><b>Partial video exports</b></td><td class="win">MP4, CSV and COCO JSON for the saved frames are generated on request and valid (212 frames).</td><td class="win">Same (201 frames).</td></tr>
+        <tr><td><b>Video job stopped while exports were rendering</b></td><td>All frames kept, but the job is shown as <em>Interrupted</em> and the export status stays <em>pending</em>.</td><td class="lose">Same, and the half-written MP4 is served as if complete (3 of 150 frames in one test). CSV and JSON were complete.</td></tr>
+        <tr><td><b>Completed video jobs</b></td><td class="win">Kept: frames, status and all three exports.</td><td class="win">Kept (checked after a hard kill).</td></tr>
+      </tbody>
+    </table></div>
+    <h4 id="recovery-steps">What a user should do</h4>
+    <div class="cards">
+      <div class="card"><span class="tag">Images: prevent loss</span><ul>
+        <li>Export before closing the app: <b>Export Dataset</b> for a batch, or COCO JSON / CSV per image (<a href="#image-exports">3.5</a>).</li>
+        <li>Saving in the editor (<kbd>⌘S</kbd> or auto-save) protects work only while the app stays open.</li>
+      </ul></div>
+      <div class="card"><span class="tag">Images: after a crash</span><ul>
+        <li>Upload the same images again and rerun the batch.</li>
+        <li>Unexported edits must be redone. If the edits were exported, the COCO file holds them.</li>
+      </ul></div>
+      <div class="card"><span class="tag">Video: after a crash</span><ul>
+        <li>Reopen the app: the <b>Video Transect</b> tab shows the most recent job, marked <em>Interrupted</em>.</li>
+        <li>To finish it, launch tracking again on the same file; it restarts from frame 0.</li>
+        <li>Partial results for the saved frames are still downloadable.</li>
+      </ul></div>
+      <div class="card"><span class="tag">Video: suspect MP4</span><ul>
+        <li>If the app stopped while exports showed <em>pending</em>, delete <code>backend/exports/video/&lt;job_id&gt;_annotated.mp4</code> and download the MP4 again; the engine re-renders the full video (verified: 150 of 150 frames).</li>
+        <li>Older jobs are not listed in the UI; their files stay in <code>backend/exports/video/</code>, named by job ID.</li>
+      </ul></div>
+    </div>
+    <p class="muted" style="max-width:72ch">Not covered: the same tests on Windows or Linux, on the installed app rather than the engine started from the repository, and whether the video export buttons stay visible in the UI for an interrupted job (checked through the API only). The fixes are listed as <a href="#open-items">open items</a>.</p>
+  </section>
+  <nav class="chnav" aria-label="Chapter navigation"><a class="prev" href="#files">← 06 File structure</a><a class="toc-l" href="#contents">Contents</a><a class="nxt" href="#status">08 Status &amp; ownership →</a></nav>
+</article>
+
+<!-- ============ 08 STATUS ============ -->
+<article class="chapter k8" id="status">
+  <div class="ch-head noimg">
+    <div class="ch-title"><span class="ch-num">CHAPTER 08</span><h2>Current status &amp; ownership</h2><p>Where the project stands today, who owns what is open, and one partner job followed from start to finish.</p></div>
+    <div class="ch-big" aria-hidden="true">08</div>
+  </div>
+
+  <section class="block onepage" id="summary">
+    <h3><a class="k" href="#summary">8.1</a>Status on one page</h3>
+    <p class="as-of">As of 24 November 2026 · release v0.1.0 (<code>09314d7</code>) · models <code>a8a927c</code></p>
+    <div class="sum-grid">
+      <div class="sum works"><h4>Works today</h4><ul>
+        <li>Image flow, single and batch: segmentation, genus, growth form and bleaching per colony, the mask editor with SAM smart click, and every export.</li>
+        <li>Video flow: optical-flow tracking with persistent colony IDs, live results, annotated MP4, transect CSV and COCO-video JSON.</li>
+        <li>CUDA, CoreML and CPU from the same ONNX files; offline after the model download.</li>
+        <li>The full app on a Colab T4 through <code>npm run colab</code>.</li>
+        <li>macOS desktop build, when the engine is started from the repository.</li>
+      </ul></div>
+      <div class="sum tested"><h4>Tested</h4><ul>
+        <li><b>Colab T4:</b> image and video flows end to end in the UI; the sample transect at 13.0 FPS.</li>
+        <li><b>Modal, 7 GPUs:</b> speed benchmark, 7.9× faster than SAM 2.</li>
+        <li><b>Local M5:</b> shutdown and crash behaviour (<a href="#recovery">7.5</a>), installer build.</li>
+        <li><b>Unit tests:</b> pipeline stages and flow tracking.</li>
+        <li><b>Not yet:</b> accuracy against ground truth, real partner footage, Windows and Linux, an NVIDIA laptop.</li>
+      </ul></div>
+      <div class="sum next"><h4>Next milestone</h4>
+        <p class="ms">Field trial on real footage</p>
+        <p>Process real partner transects end to end and fix the real-time issues that only show up with actual field footage (lighting, turbidity, fast camera motion, long dives).</p>
+        <p class="muted">Owner: Harsh Awasthi, with the partner supplying footage. Target date: not set yet.</p>
+        <p class="muted">Done when: at least one real transect is processed, reviewed and delivered, and the issues it exposes are fixed or logged.</p>
+      </div>
+    </div>
+    <div class="sum-risks"><b>Top risks:</b> accuracy is unvalidated (IoU ≈ 0.71 after 25 flow-only frames) · image edits are lost when the app closes · the bleaching model is AGPL-3.0 · the installer is not self-contained.</div>
+  </section>
+
+  <section class="block" id="open-items">
+    <h3><a class="k" href="#open-items">8.2</a>Open issues and pending activities</h3>
+    <div class="tbl"><table class="owners">
+      <thead><tr><th>Item</th><th>Owner</th><th>Depends on</th></tr></thead>
+      <tbody>
+        <tr><td><b>Field trial on partner footage</b> (next milestone)</td><td>Harsh Awasthi</td><td>Footage and site metadata from the partner</td></tr>
+        <tr><td><b>Accuracy validation</b> against a labelled clip (<a href="#limits">known limits</a>)</td><td>Harsh Awasthi</td><td>A ground-truth-labelled transect, ideally from the field trial</td></tr>
+        <tr><td><b>Bleaching model licence</b>: AGPL-3.0 (<a href="#licensing">6.4</a>)</td><td>Andromeida (decision); Harsh Awasthi (replacement if needed)</td><td>Legal review and plans for commercial distribution</td></tr>
+        <tr><td><b>Move models to an Andromeida Hugging Face account</b> and pin the revision</td><td>Harsh Awasthi (upload, code change); Andromeida (account)</td><td>An Andromeida Hugging Face organisation</td></tr>
+        <tr><td><b>Self-contained, signed installer</b> (bundle the engine)</td><td>Harsh Awasthi</td><td>An Apple Developer ID from Andromeida for signing and notarisation</td></tr>
+        <tr><td><b>Keep image results and edits on disk</b></td><td>Harsh Awasthi</td><td>None</td></tr>
+        <tr><td><b>Resume interrupted video jobs</b> from the last saved frame</td><td>Harsh Awasthi</td><td>None</td></tr>
+        <tr><td><b>Write exports atomically</b> (no half-written MP4 after a crash) and stop marking exported jobs <em>Interrupted</em></td><td>Harsh Awasthi</td><td>None</td></tr>
+        <tr><td><b>Graceful engine stop</b> when the window closes (SIGTERM before kill)</td><td>Harsh Awasthi</td><td>None</td></tr>
+        <tr><td><b>Edit video results</b> (review only today)</td><td>Harsh Awasthi</td><td>Field-trial feedback on what reviewers need</td></tr>
+        <tr><td><b>Performance</b>: overlap decode with flow, NVENC or proxy-resolution MP4</td><td>Harsh Awasthi</td><td>Field-trial timings</td></tr>
+        <tr><td><b>UI fixes</b>: download progress at 0%, early frame 404s, Colab sample library and export path</td><td>Harsh Awasthi</td><td>None</td></tr>
+        <tr><td><b>Keep the two GitHub repositories in sync</b> at every release</td><td>Harsh Awasthi</td><td>Write access granted by Andromeida</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="block" id="worked-example">
+    <h3><a class="k" href="#worked-example">8.3</a>Worked example: Partner A's transect</h3>
+    <p class="muted" style="max-width:72ch">An anonymised partner ("Partner A") stands in for a real one; the footage is the bundled sample transect and every number below comes from the real run on a Colab T4 (<a href="#results">4.4</a>) and its delivered files.</p>
+    <ol class="steps journey">
+      <li><div><b>Receive</b><p>Partner A sends <code>sample_reef_transect.mp4</code>: 1920×1080, 8 s. Record the site, date, camera and depth with the file, keep the original untouched, and check the format (<code>.mp4</code>, <code>.mov</code> or <code>.avi</code>).</p></div></li>
+      <li><div><b>Load</b><p>In <b>Video Transect</b>, drop the file. The app standardises it to 25 FPS constant frame rate: 202 frames, shown with <b>Launch Video Tracking</b> (<a href="#video-walk">4.5</a>).</p></div></li>
+      <li><div><b>Process</b><p>Tracking took 16.3 s (13.0 FPS) with 9 CoralSCOP keyframes; exports were ready 11.4 s later. Keep the app open until the export status reads <em>ready</em> (<a href="#recovery">7.5</a>).</p></div></li>
+      <li><div><b>Review</b><p>A person plays the annotated result and scrubs through it with the health and taxonomy colour modes, checking each colony ID in the table: outlines on coral, sensible genus, plausible bleaching calls. Video results cannot be edited in the app yet, so the reviewer notes corrections (colony ID, issue) in the delivery note.</p></div></li>
+      <li><div><b>Deliver</b><p>Rename the three exports with the partner and transect ID, add the delivery note, and send.</p></div></li>
+    </ol>
+    <div class="tbl"><table>
+      <thead><tr><th>Delivered file</th><th>Contents (this run)</th><th>Made by</th></tr></thead>
+      <tbody>
+        <tr><td><code>PartnerA_T01_annotated.mp4</code></td><td>H.264, 1920×1080, 202 frames, 8.1 s, 11.2 MB, colony outlines and labels burned in.</td><td>App</td></tr>
+        <tr><td><code>PartnerA_T01_transect.csv</code></td><td>202 rows, one per frame: active and cumulative colonies, bleached and healthy counts, bleaching %, dominant genus, keyframe flag, camera motion.</td><td>App</td></tr>
+        <tr><td><code>PartnerA_T01_coco_video.json</code></td><td>2,824 per-frame annotations over 31 tracked colonies, each with box, genus, growth form and condition.</td><td>App</td></tr>
+        <tr><td><code>PartnerA_T01_delivery_note</code></td><td>Site metadata, software and model versions (<a href="#documented-release">7.1</a>), headline results and the reviewer's corrections.</td><td>Reviewer</td></tr>
+      </tbody>
+    </table></div>
+    <div class="stats">
+      <div class="stat"><b>31</b><span>colonies tracked through the transect</span></div>
+      <div class="stat"><b>19 / 12</b><span>healthy / bleached colonies</span></div>
+      <div class="stat"><b>27.8%</b><span>of colonies in view bleached at the last frame (5 of 18)</span></div>
+      <div class="stat"><b>18 · 8</b><span><em>Millepora</em> · <em>Porites</em>, the two most common genera</span></div>
+    </div>
+  </section>
+
   <div class="closing">
     <img src="img/handover-team.webp" alt="" width="2000" height="833">
-    <div class="txt"><h2>Over to you.</h2><p>The engine, the studio and the cloud tooling are all in the repository. Start with <code>AGENTS.md</code>'s code map and <a href="#backend-files"><code>core/schema.py</code></a>, then <a href="#run">run the app once on Colab</a>.</p></div>
+    <div class="txt"><h2>Over to you.</h2><p>The engine, the studio and the cloud tooling are all in the repository. Start with <code>AGENTS.md</code>'s code map and <a href="#backend-files"><code>core/schema.py</code></a>, then <a href="#setup">set up a machine</a> and work through the <a href="#open-items">open items</a>, starting with the <a href="#summary">field trial</a>.</p></div>
   </div>
 
   <section class="block" id="sources">
@@ -982,8 +1230,9 @@ colab run --gpu T4 backend/bench_app_flow.py</pre>
       <li>Benchmarks: <code>docs/VIDEO_PIPELINE_SUMMARY.md</code> and <code>docs/benchmarks/</code> in this repository.</li>
     </ul>
   </section>
-  <nav class="chnav" aria-label="Chapter navigation"><a class="prev" href="#stack">← 05 Tech stack</a><a class="toc-l" href="#contents">Contents</a><a class="nxt" href="#sources">Sources →</a></nav>
+  <nav class="chnav" aria-label="Chapter navigation"><a class="prev" href="#release">← 07 Setup &amp; release</a><a class="toc-l" href="#contents">Contents</a><a class="nxt" href="#top">Back to cover ↑</a></nav>
 </article>
+
 
 </main>
 </div>
