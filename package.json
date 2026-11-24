@@ -11,6 +11,10 @@
     "dev": "concurrently -k -p \"[{name}]\" -n \"backend,frontend\" -c \"cyan,blue\" \"./start_backend.sh\" \"vite\"",
     "build": "tsc && vite build",
     "preview": "vite preview",
+    "colab": "node scripts/colab-cloud.mjs start",
+    "colab:status": "node scripts/colab-cloud.mjs status",
+    "colab:logs": "node scripts/colab-cloud.mjs logs",
+    "colab:stop": "node scripts/colab-cloud.mjs stop",
     "tauri": "tauri"
   },
   "dependencies": {

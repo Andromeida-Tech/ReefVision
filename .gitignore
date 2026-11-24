@@ -97,3 +97,6 @@ docs/benchmarks/raw/*.mp4
 
 # secrets
 .env
+
+# Colab launcher run output
+exports/colab/
