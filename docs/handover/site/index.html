@@ -193,9 +193,11 @@ footer{border-top:1px solid var(--line);padding-block:28px;font-size:13px;color:
 .sum h4{font-size:16px}
 .sum ul{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:5px;font-size:14.5px;color:var(--muted)}
 .sum p{font-size:14.5px}
-.sum.works{border-top:4px solid var(--good)}.sum.tested{border-top:4px solid var(--c4)}.sum.next{border-top:4px solid var(--c8);background:var(--t8)}
+.sum h4{display:flex;align-items:center;gap:8px}.sum h4::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--dot);flex:none}
+.sum.works{--dot:var(--good)}.sum.tested{--dot:var(--c4)}.sum.next{--dot:var(--c8);background:var(--t8)}
 .sum .ms{font-family:var(--f-display);font-size:22px;font-weight:800;color:var(--c8);line-height:1.2}
-.sum-risks{font-size:14px;color:var(--muted);border-left:4px solid var(--bad);padding:8px 14px;background:var(--badt);border-radius:0 10px 10px 0}
+.sum-risks{font-size:14px;color:var(--muted);border:1px solid color-mix(in srgb,var(--bad) 30%,transparent);padding:10px 14px;background:var(--badt);border-radius:12px}
+.sum-risks b{color:var(--bad)}
 table.owners td:nth-child(2){white-space:normal;min-width:150px}
 @media (max-width:640px){.ch-big{display:none}.ch-head.noimg .ch-title{max-width:none}}
 
