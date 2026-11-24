@@ -198,8 +198,23 @@ footer{border-top:1px solid var(--line);padding-block:28px;font-size:13px;color:
 .sum .ms{font-family:var(--f-display);font-size:22px;font-weight:800;color:var(--c8);line-height:1.2}
 .sum-risks{font-size:14px;color:var(--muted);border:1px solid color-mix(in srgb,var(--bad) 30%,transparent);padding:10px 14px;background:var(--badt);border-radius:12px}
 .sum-risks b{color:var(--bad)}
-table.owners td:nth-child(2){white-space:normal;min-width:150px}
+
 @media (max-width:640px){.ch-big{display:none}.ch-head.noimg .ch-title{max-width:none}}
+
+
+/* recovery tables: status badge + neutral text instead of fully coloured cells */
+.st{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:1px 8px;border-radius:999px;margin:0 8px 4px 0;vertical-align:1px;white-space:nowrap}
+.st.ok{background:#E6FCF5;color:#066649}.st.bad{background:#FFE3E3;color:#B02525}.st.part{background:#FFF3BF;color:#7A5100}
+.state{font-family:var(--f-mono);font-size:.84em;padding:0 5px;border:1px solid var(--line);border-radius:5px;background:var(--surface);white-space:nowrap}
+table.recov,table.fixlist,table.owners{table-layout:fixed}
+table.recov th:first-child,table.recov td:first-child{width:24%}
+table.recov td,table.fixlist td,table.owners td{line-height:1.55}
+table.fixlist th:first-child{width:27%}table.fixlist th:last-child{width:28%}
+table.owners th:first-child{width:42%}table.owners th:nth-child(2){width:24%}table.owners th:last-child{width:14%}
+.tbl td em{padding-right:.08em}
+#recovery .cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+table.recov th,table.fixlist th,table.owners th{white-space:normal}
+@media (max-width:640px){table.recov,table.fixlist,table.owners{table-layout:auto;min-width:640px}}
 
 /* navigation: contents page, chapter nav, self-linking section chips */
 [id]{scroll-margin-top:24px}
@@ -260,6 +275,8 @@ section.block > h3 a.k:hover{text-decoration:underline}
   .chnav a{padding:4px 12px;font-size:12.5px}
   footer{display:none}
   .onepage{break-after:page;break-inside:avoid}
+  #fixes{break-inside:avoid}
+  #recovery .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
   .sum-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 </style>
@@ -341,6 +358,7 @@ section.block > h3 a.k:hover{text-decoration:underline}
       <li><a href="#access"><span>7.4</span>Who manages access</a></li>
       <li><a href="#recovery"><span>7.5</span>Shutdown and crash recovery</a></li>
       <li class="lv3"><a href="#recovery-steps">What a user should do</a></li>
+      <li><a href="#fixes"><span>7.6</span>Issues fixed after v0.1.0</a></li>
     </ol></div>
     <div class="cg k8"><a class="cg-h" href="#status"><span>08</span>Current status &amp; ownership</a><ol>
       <li><a href="#summary"><span>8.1</span>Status on one page</a></li>
@@ -398,6 +416,7 @@ section.block > h3 a.k:hover{text-decoration:underline}
   <a class="sub" href="#documented-release">Release &amp; models</a>
   <a class="sub" href="#access">Access</a>
   <a class="sub" href="#recovery">Crash recovery</a>
+  <a class="sub" href="#fixes">Fixes after v0.1.0</a>
   <a href="#status"><i style="background:#D6336C"></i>Status &amp; owners</a>
   <a class="sub" href="#summary">One-page summary</a>
   <a class="sub" href="#open-items">Open items</a>
@@ -1031,7 +1050,7 @@ colab run --gpu T4 backend/bench_app_flow.py</pre>
     <h3><a class="k" href="#documented-release">7.1</a>The documented release</h3>
     <dl class="kv kv-wide">
       <dt>Release</dt><dd><b>v0.1.0</b> (app version 0.1.0 in <code>package.json</code> and <code>src-tauri/tauri.conf.json</code>)</dd>
-      <dt>Git commit</dt><dd><code>09314d7</code> on <code>main</code>, tagged <code>v0.1.0</code> in <a href="https://github.com/Andromeida-Tech/Andromeida-ReefVision">Andromeida-Tech/Andromeida-ReefVision</a>. Everything this guide describes is in that commit; the guide itself was added in the commits after it.</dd>
+      <dt>Git commit</dt><dd><code>09314d7</code> on <code>main</code>, tagged <code>v0.1.0</code> in <a href="https://github.com/Andromeida-Tech/Andromeida-ReefVision">Andromeida-Tech/Andromeida-ReefVision</a>. Everything this guide describes is in that commit, except the restart and crash fixes in <code>fe91aab</code> (<a href="#fixes">7.6</a>), which are on <code>main</code> but not yet in a release.</dd>
       <dt>Installer</dt><dd><code>Andromeida-Reef-Vision-Studio_0.1.0_aarch64.dmg</code> (10.9 MB, macOS on Apple Silicon), attached to the <a href="https://github.com/Andromeida-Tech/Andromeida-ReefVision/releases/tag/v0.1.0">v0.1.0 GitHub release</a>. SHA-256 <code>6a1456fcc41a…aac5c</code>.</dd>
       <dt>Built on</dt><dd>24 November 2026, from commit <code>09314d7</code> with no local changes, using <code>npm run tauri build</code>.</dd>
     </dl>
@@ -1091,44 +1110,79 @@ colab run --gpu T4 backend/bench_app_flow.py</pre>
   <section class="block" id="recovery">
     <h3><a class="k" href="#recovery">7.5</a>Shutdown and crash recovery</h3>
     <div class="prose">
-      <p>Tested on 24 November 2026 on the local Mac with the real engine: one sample image (segmented, classified, then edited and saved) and a video job on a 150-frame and an 808-frame 1080p clip. The engine was stopped two ways and restarted each time:</p>
+      <p>Tested on 24 November 2026 on the local Mac with the real engine: two sample images run as a batch, one edited and saved, and video jobs on a 150-frame and an 808-frame 1080p clip. The engine was stopped two ways and restarted each time:</p>
       <ul>
         <li><b>Normal shutdown</b>: SIGTERM, which is what Ctrl+C on <code>npm run dev</code> sends.</li>
-        <li><b>Crash</b>: SIGKILL. <b>Closing the desktop window is also a SIGKILL</b>: the Tauri shell stops the engine with <code>child.kill()</code>, so for the engine quitting the app and a crash are the same event.</li>
+        <li><b>Crash</b>: SIGKILL. <b>Closing the desktop window is also a SIGKILL</b>: the Tauri shell stops the engine with <code>child.kill()</code>, so for the engine, quitting the app and a crash are the same event.</li>
       </ul>
+      <p>The first round found four problems in v0.1.0. They were fixed the same day in commit <code>fe91aab</code> (<a href="#fixes">7.6</a>) and the tests were run again. In the table, <b>Before</b> is v0.1.0 and <b>Now</b> is <code>main</code> after the fixes. Normal shutdown and crash now behave the same in every case.</p>
     </div>
-    <div class="tbl"><table>
-      <thead><tr><th>Work in progress</th><th>Normal shutdown</th><th>Crash or window closed</th></tr></thead>
+    <div class="tbl"><table class="recov">
+      <thead><tr><th>Work in progress</th><th>Before (v0.1.0)</th><th>Now (after <code>fe91aab</code>)</th></tr></thead>
       <tbody>
-        <tr><td><b>Image results and saved edits</b></td><td class="lose">Lost. After restart the image reports <em>pending</em> with 0 colonies (8 human-edited colonies before).</td><td class="lose">Lost, same result.</td></tr>
-        <tr><td><b>Exported image files</b> (COCO, CSV, dataset)</td><td class="win">Kept; they are ordinary files on disk.</td><td class="win">Kept.</td></tr>
-        <tr><td><b>Video job, stopped mid-tracking</b></td><td>Frames up to the stop are kept (212 of 808). The job is marked <em>Interrupted</em> and cannot be resumed.</td><td>Same: 201 of 808 kept, <em>Interrupted</em>, no resume.</td></tr>
-        <tr><td><b>Partial video exports</b></td><td class="win">MP4, CSV and COCO JSON for the saved frames are generated on request and valid (212 frames).</td><td class="win">Same (201 frames).</td></tr>
-        <tr><td><b>Video job stopped while exports were rendering</b></td><td>All frames kept, but the job is shown as <em>Interrupted</em> and the export status stays <em>pending</em>.</td><td class="lose">Same, and the half-written MP4 is served as if complete (3 of 150 frames in one test). CSV and JSON were complete.</td></tr>
-        <tr><td><b>Completed video jobs</b></td><td class="win">Kept: frames, status and all three exports.</td><td class="win">Kept (checked after a hard kill).</td></tr>
+        <tr><td><b>Image results and saved edits</b></td>
+          <td><span class="st bad">Lost</span>After restart the image reported <span class="state">pending</span> with 0 colonies, after both a normal shutdown and a crash.</td>
+          <td><span class="st ok">Kept</span>Both images come back with the same colonies, the edit included (8 colonies, first relabelled <em>Porites</em>). The COCO export works straight after restart.</td></tr>
+        <tr><td><b>Edits on batch images</b></td>
+          <td><span class="st bad">Ignored</span>After a save, the result endpoint kept serving the automatic outlines.</td>
+          <td><span class="st ok">Fixed</span>The batch result is replaced by the edited colonies.</td></tr>
+        <tr><td><b>Exported image files</b> (COCO, CSV, dataset)</td>
+          <td><span class="st ok">Kept</span>Ordinary files on disk.</td>
+          <td><span class="st ok">Kept</span>Unchanged.</td></tr>
+        <tr><td><b>Video job stopped mid-tracking</b></td>
+          <td><span class="st part">Partial</span>Frames up to the stop are kept (212 or 201 of 808). The job is marked <span class="state">Interrupted</span> and cannot be resumed.</td>
+          <td><span class="st part">Partial</span>Unchanged: 201 of 808 kept, <span class="state">Interrupted</span>. Resuming is an <a href="#open-items">open item</a>.</td></tr>
+        <tr><td><b>Partial video exports</b></td>
+          <td><span class="st ok">Valid</span>MP4, CSV and COCO JSON for the saved frames are generated on request.</td>
+          <td><span class="st ok">Valid</span>Unchanged (201-frame MP4, 201 CSV rows).</td></tr>
+        <tr><td><b>Video job stopped while exports were rendering</b></td>
+          <td><span class="st bad">Corrupt</span>The half-written MP4 was served as if complete (3 of 150 frames in one test), and the export status stayed <span class="state">pending</span>.</td>
+          <td><span class="st ok">Fixed</span>No half-written file is ever served. On restart the engine rebuilds the exports by itself: status <span class="state">ready</span>, MP4 808 of 808 frames, CSV 808 rows.</td></tr>
+        <tr><td><b>Finished job after a resume request</b></td>
+          <td><span class="st bad">Wrong state</span>Resume overwrote the saved state to <span class="state">processing</span>, so the next restart marked a finished job <span class="state">Interrupted</span>.</td>
+          <td><span class="st ok">Fixed</span>Resume is refused and the job stays <span class="state">completed</span>.</td></tr>
+        <tr><td><b>Completed video jobs</b></td>
+          <td><span class="st ok">Kept</span>Frames, status and all three exports.</td>
+          <td><span class="st ok">Kept</span>Unchanged.</td></tr>
       </tbody>
     </table></div>
     <h4 id="recovery-steps">What a user should do</h4>
     <div class="cards">
-      <div class="card"><span class="tag">Images: prevent loss</span><ul>
-        <li>Export before closing the app: <b>Export Dataset</b> for a batch, or COCO JSON / CSV per image (<a href="#image-exports">3.5</a>).</li>
-        <li>Saving in the editor (<kbd>⌘S</kbd> or auto-save) protects work only while the app stays open.</li>
+      <div class="card"><span class="tag">Images: after a restart or crash</span><ul>
+        <li>Open the app. The upload page shows <b>Previous session restored</b>; click <b>Open in Studio</b>.</li>
+        <li>Results and saved edits are back. Edits not yet saved (<kbd>⌘S</kbd>, or the 20-second auto-save) are lost.</li>
+        <li>Saved results live in <code>backend/exports/images/</code>, one folder per image (<code>image.png</code>, <code>result.json</code>).</li>
       </ul></div>
-      <div class="card"><span class="tag">Images: after a crash</span><ul>
-        <li>Upload the same images again and rerun the batch.</li>
-        <li>Unexported edits must be redone. If the edits were exported, the COCO file holds them.</li>
+      <div class="card"><span class="tag">Images: delivering</span><ul>
+        <li>Still export the deliverables (<b>Export Dataset</b>, COCO, CSV; <a href="#image-exports">3.5</a>). The saved session holds only the most recent batch.</li>
       </ul></div>
-      <div class="card"><span class="tag">Video: after a crash</span><ul>
-        <li>Reopen the app: the <b>Video Transect</b> tab shows the most recent job, marked <em>Interrupted</em>.</li>
-        <li>To finish it, launch tracking again on the same file; it restarts from frame 0.</li>
-        <li>Partial results for the saved frames are still downloadable.</li>
+      <div class="card"><span class="tag">Video: stopped mid-tracking</span><ul>
+        <li>Reopen the app. The <b>Video Transect</b> tab shows the most recent job as <span class="state">Interrupted</span>.</li>
+        <li>Partial exports of the saved frames can still be downloaded.</li>
+        <li>To finish the job, launch tracking again on the same file; it restarts from frame 0.</li>
       </ul></div>
-      <div class="card"><span class="tag">Video: suspect MP4</span><ul>
-        <li>If the app stopped while exports showed <em>pending</em>, delete <code>backend/exports/video/&lt;job_id&gt;_annotated.mp4</code> and download the MP4 again; the engine re-renders the full video (verified: 150 of 150 frames).</li>
+      <div class="card"><span class="tag">Video: stopped during export</span><ul>
+        <li>Nothing to do. On restart the export status goes from <span class="state">pending</span> to <span class="state">ready</span> while the engine rebuilds the files.</li>
         <li>Older jobs are not listed in the UI; their files stay in <code>backend/exports/video/</code>, named by job ID.</li>
       </ul></div>
     </div>
-    <p class="muted" style="max-width:72ch">Not covered: the same tests on Windows or Linux, on the installed app rather than the engine started from the repository, and whether the video export buttons stay visible in the UI for an interrupted job (checked through the API only). The fixes are listed as <a href="#open-items">open items</a>.</p>
+    <p class="muted" style="max-width:72ch">Not covered: the same tests on Windows or Linux, and through the installed app rather than an engine started from the repository. The restored-session banner and reopening the edited image were checked in the UI; the rest was checked through the engine's API.</p>
+  </section>
+
+  <section class="block" id="fixes">
+    <h3><a class="k" href="#fixes">7.6</a>Issues fixed after v0.1.0</h3>
+    <p class="muted" style="max-width:72ch">All in commit <code>fe91aab</code> on <code>main</code>. They are not yet in a tagged release or installer: cutting v0.1.1 is an <a href="#open-items">open item</a>.</p>
+    <div class="tbl"><table class="fixlist">
+      <thead><tr><th>Issue</th><th>Fix</th><th>Verified</th></tr></thead>
+      <tbody>
+        <tr><td><b>Image results and edits lost when the engine stopped</b></td><td>Each finished image and each saved edit is written to disk (masks as lossless COCO RLE), restored on first request, and the previous session is offered again on startup. <code>core/image_session.py</code>, <code>app/state.py</code>.</td><td>Normal shutdown and crash: colonies, labels and edits identical before and after; COCO export works; reopened in the UI.</td></tr>
+        <tr><td><b>Edits on batch images not served</b></td><td><code>save-annotations</code> wrote to a non-existent <code>_results</code> dict; it now updates the batch item. <code>routers/images.py</code>, <code>core/batch_processor.py</code>.</td><td>Result endpoint returns the 8 edited colonies.</td></tr>
+        <tr><td><b>Half-written MP4 served after a crash</b></td><td>Every export is written to <code>&lt;name&gt;.partial.&lt;ext&gt;</code> and renamed only when complete; leftovers are deleted on startup. <code>core/video/video_export.py</code>.</td><td>Killed mid-encode: no final file left; complete file after restart.</td></tr>
+        <tr><td><b>Exports cut off by a restart stayed <span class="state">pending</span></b></td><td>On startup, completed jobs with pending exports are rebuilt in the background. <code>core/video/engine.py</code>.</td><td>Status <span class="state">ready</span>, MP4 808 of 808 frames, after both stop types.</td></tr>
+        <tr><td><b>Finished job marked <span class="state">Interrupted</span></b></td><td>Pause and resume only change a running or paused job. <code>core/video/store.py</code>.</td><td>Resume on a finished job returns 400; state stays <span class="state">completed</span>.</td></tr>
+        <tr><td><b>Engine created its processors twice at startup</b></td><td><code>init_processors()</code> is now idempotent; the second copy ran crash recovery again and raced on export files.</td><td>One recovery pass; no export errors in the logs.</td></tr>
+      </tbody>
+    </table></div>
   </section>
   <nav class="chnav" aria-label="Chapter navigation"><a class="prev" href="#files">← 06 File structure</a><a class="toc-l" href="#contents">Contents</a><a class="nxt" href="#status">08 Status &amp; ownership →</a></nav>
 </article>
@@ -1142,19 +1196,20 @@ colab run --gpu T4 backend/bench_app_flow.py</pre>
 
   <section class="block onepage" id="summary">
     <h3><a class="k" href="#summary">8.1</a>Status on one page</h3>
-    <p class="as-of">As of 24 November 2026 · release v0.1.0 (<code>09314d7</code>) · models <code>a8a927c</code></p>
+    <p class="as-of">As of 24 November 2026 · release v0.1.0 (<code>09314d7</code>) plus fixes on <code>main</code> (<code>fe91aab</code>) · models <code>a8a927c</code></p>
     <div class="sum-grid">
       <div class="sum works"><h4>Works today</h4><ul>
         <li>Image flow, single and batch: segmentation, genus, growth form and bleaching per colony, the mask editor with SAM smart click, and every export.</li>
         <li>Video flow: optical-flow tracking with persistent colony IDs, live results, annotated MP4, transect CSV and COCO-video JSON.</li>
         <li>CUDA, CoreML and CPU from the same ONNX files; offline after the model download.</li>
         <li>The full app on a Colab T4 through <code>npm run colab</code>.</li>
+        <li>Image results and edits survive a restart or crash, and video exports are rebuilt after one (<a href="#fixes">7.6</a>).</li>
         <li>macOS desktop build, when the engine is started from the repository.</li>
       </ul></div>
       <div class="sum tested"><h4>Tested</h4><ul>
         <li><b>Colab T4:</b> image and video flows end to end in the UI; the sample transect at 13.0 FPS.</li>
         <li><b>Modal, 7 GPUs:</b> speed benchmark, 7.9× faster than SAM 2.</li>
-        <li><b>Local M5:</b> shutdown and crash behaviour (<a href="#recovery">7.5</a>), installer build.</li>
+        <li><b>Local M5:</b> shutdown and crash behaviour before and after the fixes (<a href="#recovery">7.5</a>), installer build, restored session in the UI.</li>
         <li><b>Unit tests:</b> pipeline stages and flow tracking.</li>
         <li><b>Not yet:</b> accuracy against ground truth, real partner footage, Windows and Linux, an NVIDIA laptop.</li>
       </ul></div>
@@ -1165,28 +1220,29 @@ colab run --gpu T4 backend/bench_app_flow.py</pre>
         <p class="muted">Done when: at least one real transect is processed, reviewed and delivered, and the issues it exposes are fixed or logged.</p>
       </div>
     </div>
-    <div class="sum-risks"><b>Top risks:</b> accuracy is unvalidated (IoU ≈ 0.71 after 25 flow-only frames) · image edits are lost when the app closes · the bleaching model is AGPL-3.0 · the installer is not self-contained.</div>
+    <div class="sum-risks"><b>Top risks:</b> accuracy is unvalidated (IoU ≈ 0.71 after 25 flow-only frames) · the bleaching model is AGPL-3.0 · the installer is not self-contained · the restart fixes are not yet in a release.</div>
   </section>
 
   <section class="block" id="open-items">
     <h3><a class="k" href="#open-items">8.2</a>Open issues and pending activities</h3>
     <div class="tbl"><table class="owners">
-      <thead><tr><th>Item</th><th>Owner</th><th>Depends on</th></tr></thead>
+      <thead><tr><th>Item</th><th>Owner</th><th>Depends on</th><th>Status</th></tr></thead>
       <tbody>
-        <tr><td><b>Field trial on partner footage</b> (next milestone)</td><td>Harsh Awasthi</td><td>Footage and site metadata from the partner</td></tr>
-        <tr><td><b>Accuracy validation</b> against a labelled clip (<a href="#limits">known limits</a>)</td><td>Harsh Awasthi</td><td>A ground-truth-labelled transect, ideally from the field trial</td></tr>
-        <tr><td><b>Bleaching model licence</b>: AGPL-3.0 (<a href="#licensing">6.4</a>)</td><td>Andromeida (decision); Harsh Awasthi (replacement if needed)</td><td>Legal review and plans for commercial distribution</td></tr>
-        <tr><td><b>Move models to an Andromeida Hugging Face account</b> and pin the revision</td><td>Harsh Awasthi (upload, code change); Andromeida (account)</td><td>An Andromeida Hugging Face organisation</td></tr>
-        <tr><td><b>Self-contained, signed installer</b> (bundle the engine)</td><td>Harsh Awasthi</td><td>An Apple Developer ID from Andromeida for signing and notarisation</td></tr>
-        <tr><td><b>Keep image results and edits on disk</b></td><td>Harsh Awasthi</td><td>None</td></tr>
-        <tr><td><b>Resume interrupted video jobs</b> from the last saved frame</td><td>Harsh Awasthi</td><td>None</td></tr>
-        <tr><td><b>Write exports atomically</b> (no half-written MP4 after a crash) and stop marking exported jobs <em>Interrupted</em></td><td>Harsh Awasthi</td><td>None</td></tr>
-        <tr><td><b>Graceful engine stop</b> when the window closes (SIGTERM before kill)</td><td>Harsh Awasthi</td><td>None</td></tr>
-        <tr><td><b>Edit video results</b> (review only today)</td><td>Harsh Awasthi</td><td>Field-trial feedback on what reviewers need</td></tr>
-        <tr><td><b>Performance</b>: overlap decode with flow, NVENC or proxy-resolution MP4</td><td>Harsh Awasthi</td><td>Field-trial timings</td></tr>
-        <tr><td><b>UI fixes</b>: download progress at 0%, early frame 404s, Colab sample library and export path</td><td>Harsh Awasthi</td><td>None</td></tr>
-        <tr><td><b>Keep the two GitHub repositories in sync</b> at every release</td><td>Harsh Awasthi</td><td>Write access granted by Andromeida</td></tr>
-      </tbody>
+        <tr><td><b>Field trial on partner footage</b> (next milestone)</td><td>Harsh Awasthi</td><td>Footage and site metadata from the partner</td><td><span class="st part">Next</span></td></tr>
+        <tr><td><b>Accuracy validation</b> against a labelled clip (<a href="#limits">known limits</a>)</td><td>Harsh Awasthi</td><td>A ground-truth-labelled transect, ideally from the field trial</td><td><span class="st part">Open</span></td></tr>
+        <tr><td><b>Bleaching model licence</b>: AGPL-3.0 (<a href="#licensing">6.4</a>)</td><td>Andromeida (decision); Harsh Awasthi (replacement if needed)</td><td>Legal review and plans for commercial distribution</td><td><span class="st part">Open</span></td></tr>
+        <tr><td><b>Move models to an Andromeida Hugging Face account</b> and pin the revision</td><td>Harsh Awasthi (upload, code change); Andromeida (account)</td><td>An Andromeida Hugging Face organisation</td><td><span class="st part">Open</span></td></tr>
+        <tr><td><b>Self-contained, signed installer</b> (bundle the engine)</td><td>Harsh Awasthi</td><td>An Apple Developer ID from Andromeida for signing and notarisation</td><td><span class="st part">Open</span></td></tr>
+        <tr><td><b>Keep image results and edits on disk</b></td><td>Harsh Awasthi</td><td>None</td><td><span class="st ok">Fixed</span> <code>fe91aab</code></td></tr>
+        <tr><td><b>Resume interrupted video jobs</b> from the last saved frame</td><td>Harsh Awasthi</td><td>None</td><td><span class="st part">Open</span></td></tr>
+        <tr><td><b>Write exports atomically</b> (no half-written MP4 after a crash), rebuild cut-off exports, and stop marking finished jobs <span class="state">Interrupted</span></td><td>Harsh Awasthi</td><td>None</td><td><span class="st ok">Fixed</span> <code>fe91aab</code></td></tr>
+        <tr><td><b>Graceful engine stop</b> when the window closes (SIGTERM before kill), so an active video job is cancelled cleanly</td><td>Harsh Awasthi</td><td>None</td><td><span class="st part">Open</span></td></tr>
+        <tr><td><b>Edit video results</b> (review only today)</td><td>Harsh Awasthi</td><td>Field-trial feedback on what reviewers need</td><td><span class="st part">Open</span></td></tr>
+        <tr><td><b>Performance</b>: overlap decode with flow, NVENC or proxy-resolution MP4</td><td>Harsh Awasthi</td><td>Field-trial timings</td><td><span class="st part">Open</span></td></tr>
+        <tr><td><b>UI fixes</b>: download progress at 0%, early frame 404s, Colab sample library and export path</td><td>Harsh Awasthi</td><td>None</td><td><span class="st part">Open</span></td></tr>
+        <tr><td><b>Keep the two GitHub repositories in sync</b> at every release</td><td>Harsh Awasthi</td><td>Write access granted by Andromeida</td><td><span class="st part">Open</span></td></tr>
+        <tr><td><b>Cut release v0.1.1</b> with the fixes in <a href="#fixes">7.6</a>: tag, installer, release notes</td><td>Harsh Awasthi</td><td>None</td><td><span class="st part">Open</span></td></tr>
+</tbody>
     </table></div>
   </section>
 
@@ -1196,7 +1252,7 @@ colab run --gpu T4 backend/bench_app_flow.py</pre>
     <ol class="steps journey">
       <li><div><b>Receive</b><p>Partner A sends <code>sample_reef_transect.mp4</code>: 1920×1080, 8 s. Record the site, date, camera and depth with the file, keep the original untouched, and check the format (<code>.mp4</code>, <code>.mov</code> or <code>.avi</code>).</p></div></li>
       <li><div><b>Load</b><p>In <b>Video Transect</b>, drop the file. The app standardises it to 25 FPS constant frame rate: 202 frames, shown with <b>Launch Video Tracking</b> (<a href="#video-walk">4.5</a>).</p></div></li>
-      <li><div><b>Process</b><p>Tracking took 16.3 s (13.0 FPS) with 9 CoralSCOP keyframes; exports were ready 11.4 s later. Keep the app open until the export status reads <em>ready</em> (<a href="#recovery">7.5</a>).</p></div></li>
+      <li><div><b>Process</b><p>Tracking took 16.3 s (13.0 FPS) with 9 CoralSCOP keyframes; exports were ready 11.4 s later. If the app stops before the export status reads <span class="state">ready</span>, the engine rebuilds the exports on restart (<a href="#recovery">7.5</a>).</p></div></li>
       <li><div><b>Review</b><p>A person plays the annotated result and scrubs through it with the health and taxonomy colour modes, checking each colony ID in the table: outlines on coral, sensible genus, plausible bleaching calls. Video results cannot be edited in the app yet, so the reviewer notes corrections (colony ID, issue) in the delivery note.</p></div></li>
       <li><div><b>Deliver</b><p>Rename the three exports with the partner and transect ID, add the delivery note, and send.</p></div></li>
     </ol>
