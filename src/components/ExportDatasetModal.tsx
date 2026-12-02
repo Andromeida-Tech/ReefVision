@@ -8,6 +8,7 @@ import {
   ExternalLink,
   AlertCircle,
   FileArchive,
+  FileText,
   HardDrive,
 } from "lucide-react";
 import {
@@ -25,6 +26,7 @@ import {
   pickFolderNative,
   openFolderNative,
   downloadBatchCocoZip,
+  downloadBatchSummaryDocx,
 } from "../services/api";
 import { ExportFolderResponse } from "../types";
 
@@ -46,9 +48,11 @@ export const ExportDatasetModal: React.FC<ExportDatasetModalProps> = ({
   const [openAfterExport, setOpenAfterExport] = useState<boolean>(true);
   const [isExportingFolder, setIsExportingFolder] = useState<boolean>(false);
   const [isExportingZip, setIsExportingZip] = useState<boolean>(false);
+  const [isExportingDocx, setIsExportingDocx] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [exportResult, setExportResult] = useState<ExportFolderResponse | null>(null);
   const [zipResultPath, setZipResultPath] = useState<string | null>(null);
+  const [docxResultPath, setDocxResultPath] = useState<string | null>(null);
 
   // Initialize with system suggested default path when opened
   useEffect(() => {
@@ -56,6 +60,7 @@ export const ExportDatasetModal: React.FC<ExportDatasetModalProps> = ({
       setErrorMsg(null);
       setExportResult(null);
       setZipResultPath(null);
+      setDocxResultPath(null);
       getDefaultExportPath()
         .then((res) => {
           if (res?.default_folder) {
@@ -109,6 +114,7 @@ export const ExportDatasetModal: React.FC<ExportDatasetModalProps> = ({
     setIsExportingZip(true);
     setErrorMsg(null);
     setExportResult(null);
+    setDocxResultPath(null);
 
     try {
       const res = await downloadBatchCocoZip(imageName);
@@ -121,6 +127,27 @@ export const ExportDatasetModal: React.FC<ExportDatasetModalProps> = ({
       setErrorMsg(e?.message || "Failed to export COCO dataset zip.");
     } finally {
       setIsExportingZip(false);
+    }
+  };
+
+  const handleExportSummaryDocx = async () => {
+    setIsExportingDocx(true);
+    setErrorMsg(null);
+    setExportResult(null);
+    setZipResultPath(null);
+    setDocxResultPath(null);
+
+    try {
+      const res = await downloadBatchSummaryDocx(imageName);
+      if (res.success && res.path) {
+        setDocxResultPath(res.path);
+      } else if (res.error) {
+        setErrorMsg(res.error);
+      }
+    } catch (e: any) {
+      setErrorMsg(e?.message || "Failed to export bulk summary DOCX.");
+    } finally {
+      setIsExportingDocx(false);
     }
   };
 
@@ -196,6 +223,18 @@ export const ExportDatasetModal: React.FC<ExportDatasetModalProps> = ({
             </div>
           )}
 
+          {docxResultPath && (
+            <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-1">
+              <div className="flex items-center gap-2 text-xs font-bold text-emerald-800">
+                <CheckCircle2 className="size-4 text-emerald-600" />
+                <span>Bulk Survey Summary (.docx) saved successfully!</span>
+              </div>
+              <p className="text-[11px] text-emerald-700 font-mono break-all">
+                {docxResultPath}
+              </p>
+            </div>
+          )}
+
           {/* Destination Folder Selector */}
           <div className="space-y-2">
             <label className="text-xs font-bold text-slate-800 flex items-center justify-between">
@@ -259,29 +298,48 @@ export const ExportDatasetModal: React.FC<ExportDatasetModalProps> = ({
         </div>
 
         <DialogFooter className="px-6 py-4 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            disabled={isExportingFolder || isExportingZip}
-            onClick={handleExportAsZip}
-            className="text-xs text-slate-600 hover:text-slate-900 gap-1.5 h-9"
-            title="Download or save as a single compressed .zip file"
-          >
-            {isExportingZip ? (
-              <Loader2 className="size-3.5 animate-spin" />
-            ) : (
-              <FileArchive className="size-3.5" />
-            )}
-            <span>Save as .ZIP Archive Instead</span>
-          </Button>
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              disabled={isExportingFolder || isExportingZip || isExportingDocx}
+              onClick={handleExportAsZip}
+              className="text-xs text-slate-600 hover:text-slate-900 gap-1.5 h-9"
+              title="Download or save as a single compressed .zip file"
+            >
+              {isExportingZip ? (
+                <Loader2 className="size-3.5 animate-spin" />
+              ) : (
+                <FileArchive className="size-3.5" />
+              )}
+              <span>Save as .ZIP Archive Instead</span>
+            </Button>
+
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isExportingFolder || isExportingZip || isExportingDocx}
+              onClick={handleExportSummaryDocx}
+              className="text-xs text-teal-800 border-teal-200 bg-teal-50/70 hover:bg-teal-100 hover:text-teal-950 gap-1.5 h-9 rounded-xl"
+              title="Download a branded Word (.docx) bulk survey summary report"
+            >
+              {isExportingDocx ? (
+                <Loader2 className="size-3.5 animate-spin text-teal-700" />
+              ) : (
+                <FileText className="size-3.5 text-teal-700" />
+              )}
+              <span>Bulk Summary DOCX</span>
+            </Button>
+          </div>
 
           <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
             <Button
               type="button"
               variant="outline"
               size="sm"
-              disabled={isExportingFolder || isExportingZip}
+              disabled={isExportingFolder || isExportingZip || isExportingDocx}
               onClick={() => onOpenChange(false)}
               className="text-xs h-9 px-4 rounded-xl border-slate-200"
             >
@@ -292,7 +350,7 @@ export const ExportDatasetModal: React.FC<ExportDatasetModalProps> = ({
               type="button"
               variant="default"
               size="sm"
-              disabled={isExportingFolder || isExportingZip || !folderPath.trim()}
+              disabled={isExportingFolder || isExportingZip || isExportingDocx || !folderPath.trim()}
               onClick={handleExportToFolder}
               className="text-xs font-bold h-9 px-4 rounded-xl gap-2 text-white bg-gradient-to-r from-[#0f1e4a] via-[#163e80] to-[#0d7c85] hover:opacity-95 shadow-xs transition-all"
             >

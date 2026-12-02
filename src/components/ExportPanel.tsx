@@ -3,12 +3,13 @@ import {
   Download,
   FileCode,
   FileSpreadsheet,
+  FileText,
   Image as ImageIcon,
   CheckCircle2,
   Loader2,
 } from "lucide-react";
 import { invoke } from "@tauri-apps/api/core";
-import { exportCsvData } from "../services/api";
+import { exportCsvData, exportSingleSummaryDocx } from "../services/api";
 import { ExportDatasetModal } from "./ExportDatasetModal";
 import { Button } from "@/components/ui/button";
 import {
@@ -137,7 +138,7 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
       </CardHeader>
 
       <CardContent className="p-6 flex flex-col gap-4">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <Button
             variant="outline"
             disabled={isExporting}
@@ -192,6 +193,36 @@ export const ExportPanel: React.FC<ExportPanelProps> = ({
               <FileSpreadsheet className="size-4 text-primary" />
             )}
             <span>Export Segments CSV</span>
+          </Button>
+
+          <Button
+            variant="outline"
+            disabled={isExporting || !hasSegments}
+            onClick={async () => {
+              setIsExporting(true);
+              try {
+                const res = await exportSingleSummaryDocx(imageName, minAreaPx);
+                if (res.success && res.path) {
+                  setFeedbackMsg(`Exported: ${res.path.split(/[/\\]/).pop()}`);
+                  setTimeout(() => setFeedbackMsg(null), 5000);
+                } else if (res.error) {
+                  alert(`Export failed: ${res.error}`);
+                }
+              } catch (e: any) {
+                alert(`Export error: ${e?.message || e}`);
+              } finally {
+                setIsExporting(false);
+              }
+            }}
+            className="h-10 text-xs font-semibold gap-2 border-border/80 hover:border-primary/50 hover:bg-primary/5 hover:text-primary transition-colors cursor-pointer"
+            title="Download detection summary report as a branded Word (.docx) document"
+          >
+            {isExporting ? (
+              <Loader2 className="size-4 animate-spin text-primary" />
+            ) : (
+              <FileText className="size-4 text-primary" />
+            )}
+            <span>Export Summary DOCX</span>
           </Button>
         </div>
 

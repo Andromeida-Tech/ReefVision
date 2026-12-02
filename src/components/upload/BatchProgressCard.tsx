@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Rocket,
   CheckCircle2,
@@ -9,11 +9,13 @@ import {
   Cpu,
   ArrowRight,
   FolderArchive,
+  FileText,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { BatchStatusResponse } from "../../types";
+import { downloadBatchSummaryDocx } from "../../services/api";
 
 export interface BatchProgressCardProps {
   itemsCount: number;
@@ -44,6 +46,8 @@ export const BatchProgressCard: React.FC<BatchProgressCardProps> = ({
   onLaunchStudioNow,
   onOpenExportModal,
 }) => {
+  const [isExportingDocx, setIsExportingDocx] = useState(false);
+  const [docxMsg, setDocxMsg] = useState<string | null>(null);
   const isRunning = batchStatus?.is_running ?? false;
   const isPaused = batchStatus?.is_paused ?? false;
   const isComplete =
@@ -76,11 +80,14 @@ export const BatchProgressCard: React.FC<BatchProgressCardProps> = ({
 
   return (
     <div className="shrink-0 pt-2.5 mt-auto border-t border-slate-200/90 bg-white">
-      {exportFeedback && (
+      {(exportFeedback || docxMsg) && (
         <div className="mb-2 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center justify-between">
-          <span>{exportFeedback}</span>
+          <span>{docxMsg || exportFeedback}</span>
           <button
-            onClick={onClearExportFeedback}
+            onClick={() => {
+              setDocxMsg(null);
+              onClearExportFeedback();
+            }}
             className="text-emerald-600 hover:text-emerald-900"
           >
             <X size={12} />
@@ -237,6 +244,37 @@ export const BatchProgressCard: React.FC<BatchProgressCardProps> = ({
           >
             <FolderArchive size={14} className="text-teal-700" />
             <span>Export Dataset</span>
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            className="h-9 px-3 text-xs font-bold gap-1.5 border-slate-300 text-slate-800 bg-white hover:bg-slate-50 hover:border-slate-400 rounded-lg transition-colors cursor-pointer"
+            onClick={async () => {
+              setIsExportingDocx(true);
+              try {
+                const res = await downloadBatchSummaryDocx();
+                if (res.success && res.path) {
+                  setDocxMsg(`Exported: ${res.path.split(/[/\\]/).pop()}`);
+                  setTimeout(() => setDocxMsg(null), 5000);
+                } else if (res.error) {
+                  alert(`Export failed: ${res.error}`);
+                }
+              } catch (e: any) {
+                alert(`Export error: ${e?.message || e}`);
+              } finally {
+                setIsExportingDocx(false);
+              }
+            }}
+            disabled={!hasProcessed || isExportingDocx}
+            title="Download bulk survey summary report as a branded Word (.docx) document"
+          >
+            {isExportingDocx ? (
+              <Loader2 size={14} className="animate-spin text-teal-700" />
+            ) : (
+              <FileText size={14} className="text-teal-700" />
+            )}
+            <span>Summary DOCX</span>
           </Button>
         </div>
       </div>

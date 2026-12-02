@@ -303,6 +303,21 @@ def test_endpoints():
     assert save_res["overlay_base64"].startswith("data:image/png;base64,")
     print(f"  Save annotations verified: 100% ground truth confidences, coverage={save_res['summary']['coral_coverage_pct']}%, overlay rendered.")
 
+    # 4. Test Single & Bulk DOCX Summary Export
+    resp_docx = client.post("/api/analysis/export/docx", json={
+        "image_name": manual_img_name,
+        "min_area_px": 100,
+    })
+    assert resp_docx.status_code == 200, f"Single DOCX export failed: {resp_docx.text}"
+    assert "wordprocessingml.document" in resp_docx.headers.get("content-type", "")
+    assert len(resp_docx.content) > 1000
+
+    resp_bulk_docx = client.get(f"/api/batch/export/summary-docx?image_name={manual_img_name}")
+    assert resp_bulk_docx.status_code == 200, f"Bulk DOCX export failed: {resp_bulk_docx.text}"
+    assert "wordprocessingml.document" in resp_bulk_docx.headers.get("content-type", "")
+    assert len(resp_bulk_docx.content) > 1000
+    print("  Single & Bulk DOCX export endpoints verified.")
+
     # Cleanup
     _IMAGE_STORE.pop(manual_img_name, None)
 

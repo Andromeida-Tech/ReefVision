@@ -277,6 +277,27 @@ export async function exportCsvData(imageName: string, minAreaPx: number): Promi
   return res.text();
 }
 
+export async function exportSingleSummaryDocx(
+  imageName: string,
+  minAreaPx: number
+): Promise<{ success: boolean; path?: string; error?: string }> {
+  const res = await fetch(`${API_BASE}/analysis/export/docx`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      image_name: imageName,
+      min_area_px: minAreaPx,
+    }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "DOCX summary export failed");
+  }
+  const blob = await res.blob();
+  const stem = imageName.replace(/\.[^/.]+$/, "") || "reef_detection";
+  return saveBlobToDisk(blob, `${stem}_summary.docx`, "Word Document", ["docx"]);
+}
+
 // -------------------------------------------------------------
 // Autonomous Background Batch Processing & Dataset API methods
 // -------------------------------------------------------------
@@ -402,18 +423,12 @@ export async function openFolderNative(path: string): Promise<void> {
   }
 }
 
-export async function downloadBatchCocoZip(imageName?: string): Promise<{ success: boolean; path?: string; error?: string }> {
-  const query = imageName ? `?image_name=${encodeURIComponent(imageName)}` : "";
-  const url = `${API_BASE}/batch/export/coco-zip${query}`;
-  const res = await fetch(url);
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail || "Failed to export COCO dataset zip");
-  }
-  const blob = await res.blob();
-  const timestamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
-  const defaultName = `reefvision_coco_dataset_${timestamp}.zip`;
-
+async function saveBlobToDisk(
+  blob: Blob,
+  defaultName: string,
+  filterName: string,
+  extensions: string[]
+): Promise<{ success: boolean; path?: string; error?: string }> {
   if (typeof window !== "undefined" && ("__TAURI_INTERNALS__" in window || "__TAURI__" in window)) {
     try {
       const { invoke } = await import("@tauri-apps/api/core");
@@ -425,8 +440,8 @@ export async function downloadBatchCocoZip(imageName?: string): Promise<{ succes
       const dataUrl = await base64Promise;
       const saveRes = await invoke<any>("save_file_dialog", {
         defaultName,
-        filterName: "ZIP Archive",
-        extensions: ["zip"],
+        filterName,
+        extensions,
         content: dataUrl,
         isBase64: true,
       });
@@ -436,7 +451,6 @@ export async function downloadBatchCocoZip(imageName?: string): Promise<{ succes
     }
   }
 
-  // Browser download fallback
   const a = document.createElement("a");
   const blobUrl = URL.createObjectURL(blob);
   a.href = blobUrl;
@@ -448,6 +462,34 @@ export async function downloadBatchCocoZip(imageName?: string): Promise<{ succes
     URL.revokeObjectURL(blobUrl);
   }, 300);
   return { success: true, path: defaultName };
+}
+
+export async function downloadBatchCocoZip(imageName?: string): Promise<{ success: boolean; path?: string; error?: string }> {
+  const query = imageName ? `?image_name=${encodeURIComponent(imageName)}` : "";
+  const url = `${API_BASE}/batch/export/coco-zip${query}`;
+  const res = await fetch(url);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Failed to export COCO dataset zip");
+  }
+  const blob = await res.blob();
+  const timestamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+  const defaultName = `reefvision_coco_dataset_${timestamp}.zip`;
+  return saveBlobToDisk(blob, defaultName, "ZIP Archive", ["zip"]);
+}
+
+export async function downloadBatchSummaryDocx(imageName?: string): Promise<{ success: boolean; path?: string; error?: string }> {
+  const query = imageName ? `?image_name=${encodeURIComponent(imageName)}` : "";
+  const url = `${API_BASE}/batch/export/summary-docx${query}`;
+  const res = await fetch(url);
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Failed to export bulk summary DOCX");
+  }
+  const blob = await res.blob();
+  const timestamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
+  const defaultName = `reefvision_bulk_summary_${timestamp}.docx`;
+  return saveBlobToDisk(blob, defaultName, "Word Document", ["docx"]);
 }
 
 export async function getSegmentPolygons(

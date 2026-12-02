@@ -15,6 +15,7 @@ from fastapi import APIRouter, HTTPException, Response
 
 from core.models import check_models_download_status
 from core.image_export import create_coco_dataset_zip, export_dataset_to_directory
+from core.docx_export import build_bulk_survey_summary_docx
 from app.schemas import (
     BatchStartRequest,
     BatchPrioritizeRequest,
@@ -265,6 +266,29 @@ def export_batch_coco_dataset(image_name: Optional[str] = None):
     return Response(
         content=zip_bytes,
         media_type="application/zip",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Access-Control-Expose-Headers": "Content-Disposition",
+        },
+    )
+
+
+@router.get("/api/batch/export/summary-docx")
+def export_batch_summary_docx(image_name: Optional[str] = None):
+    """
+    Generates and streams a branded DOCX bulk survey summary report across all
+    currently analyzed images (or a single specified image).
+    """
+    img_filter = [image_name] if image_name else None
+    processed_items = _gather_processed_dataset_items(image_names=img_filter)
+
+    docx_bytes = build_bulk_survey_summary_docx(processed_items, state._IMAGE_STORE)
+    timestamp_str = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    filename = f"reefvision_bulk_summary_{timestamp_str}.docx"
+
+    return Response(
+        content=docx_bytes,
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         headers={
             "Content-Disposition": f'attachment; filename="{filename}"',
             "Access-Control-Expose-Headers": "Content-Disposition",

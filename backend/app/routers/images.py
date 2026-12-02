@@ -30,6 +30,7 @@ from core.segmentation import run_segmentation
 from core.taxonomy import enrich_masks_with_taxonomy_and_bleaching
 from core.visualization import create_segmentation_overlay, generate_distinct_colors
 from core.image_export import build_coco_json
+from core.docx_export import build_single_image_summary_docx
 from core.interactive_segmentation import (
     SAM_SESSION,
     mask_to_polygon,
@@ -841,27 +842,36 @@ def get_analysis_result(image_name: str):
     }
 
 
-@router.post("/api/analysis/export/coco")
-def export_coco(req: ExportCocoRequest):
-    """Builds and returns standard COCO JSON format."""
-    img_name = req.image_name
+def _resolve_enriched_for_export(img_name: str, min_area_px: int):
+    """Restores cached image and enriched segment data or raises HTTP 404/400."""
     if img_name not in state._IMAGE_STORE:
         state.restore_image_result(img_name)
     if img_name not in state._IMAGE_STORE:
         raise HTTPException(status_code=404, detail=f"Image '{img_name}' not loaded")
 
     pil_img = state._IMAGE_STORE[img_name]
-    matching_keys = [k for k in state._ENRICH_CACHE.keys() if k.startswith(f"{img_name}_") and k.endswith(f"_{req.min_area_px}")]
+    matching_keys = [
+        k for k in state._ENRICH_CACHE.keys()
+        if k.startswith(f"{img_name}_") and k.endswith(f"_{min_area_px}")
+    ]
     if not matching_keys:
         matching_keys = [k for k in state._ENRICH_CACHE.keys() if k.startswith(f"{img_name}_")]
     if not matching_keys:
         raise HTTPException(status_code=400, detail="Must run /enrich first")
 
-    enrich_cache_key = matching_keys[-1]
-    masks_info, full_image_eval, health_summary = state._ENRICH_CACHE[enrich_cache_key]
+    masks_info, full_image_eval, health_summary = state._ENRICH_CACHE[matching_keys[-1]]
+    return pil_img, masks_info, full_image_eval, health_summary
+
+
+@router.post("/api/analysis/export/coco")
+def export_coco(req: ExportCocoRequest):
+    """Builds and returns standard COCO JSON format."""
+    pil_img, masks_info, full_image_eval, health_summary = _resolve_enriched_for_export(
+        req.image_name, req.min_area_px
+    )
 
     coco_dict = build_coco_json(
-        image_name=img_name,
+        image_name=req.image_name,
         width=pil_img.width,
         height=pil_img.height,
         masks_info=masks_info,
@@ -876,16 +886,7 @@ def export_coco(req: ExportCocoRequest):
 @router.post("/api/analysis/export/csv")
 def export_csv(req: ExportCocoRequest):
     """Exports segments table as CSV text."""
-    img_name = req.image_name
-    state.restore_image_result(img_name)
-    matching_keys = [k for k in state._ENRICH_CACHE.keys() if k.startswith(f"{img_name}_") and k.endswith(f"_{req.min_area_px}")]
-    if not matching_keys:
-        matching_keys = [k for k in state._ENRICH_CACHE.keys() if k.startswith(f"{img_name}_")]
-    if not matching_keys:
-        raise HTTPException(status_code=400, detail="Must run /enrich first")
-
-    enrich_cache_key = matching_keys[-1]
-    masks_info, _, _ = state._ENRICH_CACHE[enrich_cache_key]
+    _, masks_info, _, _ = _resolve_enriched_for_export(req.image_name, req.min_area_px)
 
     df_records = []
     for m in masks_info:
@@ -906,3 +907,31 @@ def export_csv(req: ExportCocoRequest):
     df = pd.DataFrame(df_records)
     csv_str = df.to_csv(index=False)
     return Response(content=csv_str, media_type="text/csv")
+
+
+@router.post("/api/analysis/export/docx")
+def export_docx(req: ExportCocoRequest):
+    """Generates and streams a branded DOCX detection summary report for a single image."""
+    pil_img, masks_info, full_image_eval, health_summary = _resolve_enriched_for_export(
+        req.image_name, req.min_area_px
+    )
+    overlay_b64 = state._OVERLAY_CACHE.get(f"{req.image_name}_default")
+    docx_bytes = build_single_image_summary_docx(
+        image_name=req.image_name,
+        pil_image=pil_img,
+        masks_info=masks_info,
+        full_image_eval=full_image_eval,
+        health_summary=health_summary,
+        min_area_px=req.min_area_px,
+        overlay_base64=overlay_b64,
+    )
+    stem = Path(req.image_name).stem or "reef_detection"
+    filename = f"{stem}_summary.docx"
+    return Response(
+        content=docx_bytes,
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Access-Control-Expose-Headers": "Content-Disposition",
+        },
+    )
